@@ -178,7 +178,9 @@ function block(n){
   '<div class="chosen" id="card'+n+'"><div><b id="cn'+n+'"></b><br><span class="hint" id="cp'+n+'"></span></div><button type="button" class="link" onclick="srch('+n+',1)">Ändern</button></div>'+
   '<div id="sr'+n+'"><div class="row"><input type="text" id="q'+n+'" placeholder="Name der Haltestelle, z.B. Marienplatz"><button type="button" onclick="search('+n+')">Suchen</button></div><div id="res'+n+'" class="hint"></div></div>'+
   '<details id="man'+n+'"><summary>Station-ID manuell eingeben</summary><input type="text" id="id'+n+'"'+(n==1?' name="station"':'')+' placeholder="z.B. de:09162:2" onchange="setSt('+n+')"><p class="hint" id="nm'+n+'"></p>'+
-  '<p class="hint">Die Suche nutzt die inoffizielle MVG-API. Klappt sie nicht, die ID aus der Haltestellenliste eintragen (siehe Anleitung).</p></details><p class="err" id="es'+n+'"></p></div></div>'+
+  '<p class="hint">Die Suche nutzt die inoffizielle MVG-API. Klappt sie nicht, die ID aus der Haltestellenliste eintragen (siehe Anleitung).</p></details><p class="err" id="es'+n+'"></p>'+
+  '<div id="dnw'+n+'"><label for="dn'+n+'">Anzeigename <small>(optional)</small></label><input type="text" id="dn'+n+'" name="dn'+n+'" maxlength="40" oninput="upd()">'+
+  '<p class="hint">Steht oben im Display statt des Namens von der MVG, z.B. kürzer. Leer lassen = Name von der MVG.</p></div></div></div>'+
   '<div id="more'+n+'"><div class="step"><span class="sn">2</span><div class="sb"><h3>Verkehrsmittel</h3><div class="chips">';
  TY.forEach((t,i)=>{h+='<label class="chip c'+TK[i]+'" id="ch'+t+n+'"><input type="checkbox" id="'+t+n+'"'+(n==1?' name="'+t+'"':'')+' onchange="tyc('+n+')"><span>'+TN[i]+'</span></label>';});
  h+='</div><p class="hint" id="tna'+n+'">Gestrichelt: fährt an dieser Station nicht.</p><p class="err" id="et'+n+'"></p><p class="hint" id="tyh'+n+'">Mit Linienauswahl zeigt das Display nur die gewählten Linien.</p></div></div>'+
@@ -200,7 +202,9 @@ function selStr(n){return[...sel[n]].map(([k,v])=>k+':'+(per(n)?v.d:'B')+':'+v.c
 function on2(){return $('has2').style.display!='none';}
 // Richtungsname im Header: Zentrum/Auswärts, ohne Zuordnung bei umschaltbarer Richtung H/R
 function lab(n,d){if(d!='H'&&d!='R')return'';const z=zv(n);if(z=='H'||z=='R')return d==z?'Zentrum':'Auswärts';return n==1&&dv(1)=='U'?d:'';}
-function view(n,d,p2){const l=lab(n,d);return'<span class="disp">'+(on2()?n+' ':'')+esc(nmv[n]||'Station '+n)+(l?' → '+l:'')+(p2?' (2/2)':'')+'</span>';}
+// Name im Display: Anzeigename, sonst Name von der MVG
+function dname(n){return $('dn'+n).value.trim()||nmv[n]||'Station '+n;}
+function view(n,d,p2){const l=lab(n,d);return'<span class="disp">'+(on2()?n+' ':'')+esc(dname(n))+(l?' → '+l:'')+(p2?' (2/2)':'')+'</span>';}
 function startDir(){return dv(1)=='U'?sv():sd(1);}
 function keyOpts(id,mid,v){const o=[];if(dv(1)=='U')o.push([1,'Richtung wechseln']);if(on2())o.push([2,'Station 2']);o.push([3,'Weitere Abfahrten (Seite 2)']);
  if(mid)o.push([4,'WLAN-QR-Code']);o.push([0,'Keine Funktion']);if(!o.some(x=>x[0]==v))v=3;
@@ -212,6 +216,7 @@ function assign(v){if(K.L==v||K.M==v)return;if(K.L==3||K.L==0)K.L=v;else if(K.M=
 function upd(){const t=on2();
  $('no1').style.display=t?'':'none';
  [1,2].forEach(n=>{const d=dv(n),has=!!$('id'+n).value.trim();$('more'+n).style.display=has?'':'none';
+  $('dnw'+n).style.display=has?'':'none';$('dn'+n).placeholder=nmv[n]||'';
   $('zb'+n).style.display=needZ(n)?'':'none';$('zb'+n).classList.toggle('need',needZ(n)&&!zv(n));
   const l=d=='U'?lab(1,sv()):lab(n,d);
   $('pv'+n).innerHTML=!has?'':d=='B'?'Display: '+view(n,'B')+', alle Richtungen gemischt.':
@@ -244,7 +249,7 @@ function nm(n,t){nmv[n]=t||'';$('hn'+n).textContent=t?': '+t:'';}
 function getName(n){const id=$('id'+n).value.trim();nm(n,'');if(!id)return Promise.resolve();
  return fetch('/name?id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{if(!j.n)throw 0;nm(n,j.n);card(n,j.n);upd();if(AV[n]==null)loadAv(n);})
  .catch(()=>{$('nm'+n).textContent='Name nicht gefunden – ID prüfen.';card(n,'',('ID '+id+' (Name nicht gefunden)'));});}
-function setSt(n,name,place,bits){const v=$('id'+n).value.trim();if(v==sid[n])return;sid[n]=v;$('nm'+n).textContent='';setDirty();
+function setSt(n,name,place,bits){const v=$('id'+n).value.trim();if(v==sid[n])return;sid[n]=v;$('nm'+n).textContent='';$('dn'+n).value='';setDirty();
  AV[n]=bits==null?null:bits;if(bits!=null)TY.forEach((t,i)=>{if(!(bits&(1<<i)))$(t+n).checked=false;});
  if(name!==undefined){nm(n,name);card(n,name,place);}else if(v)getName(n);else{nm(n,'');srch(n,1);}
  const had=sel[n].size>0;sel[n].clear();lst[n]=0;$('ls'+n).innerHTML='';EX[n]={};
@@ -343,7 +348,7 @@ $('d1').value=S.d1;$('d2').value=S.dir2;
 K.L=S.keyL;K.M=S.keyM;$('back').checked=S.back!==false;$('inc').checked=S.inc!==false;$('fr').value=S.fr||10;$('wr').checked=S.wr!==false;$('wr').addEventListener('change',setDirty);
 $('it'+(S.it===false?0:1)).checked=true;const incw=()=>{$('incw').style.display=$('inc').checked?'':'none';};$('inc').addEventListener('change',incw);incw();
 TY.forEach((t,i)=>{$(t+'1').checked=S[t];$(t+'2').checked=!!(S.types2&(1<<i));});
-$('qrTitle').value=S.qrTitle;$('qrSsid').value=S.qrSsid;if(S.qrPassSet)$('qrPass').placeholder='unverändert';
+$('dn1').value=S.disp1||'';$('dn2').value=S.disp2||'';$('qrTitle').value=S.qrTitle;$('qrSsid').value=S.qrSsid;if(S.qrPassSet)$('qrPass').placeholder='unverändert';
 parseSel(1,S.lines1);parseSel(2,S.lines2);
 // Gespeicherte Richtung je Linie (nur bei „alle Richtungen“ moeglich) = „Je Linie wählen“
 [1,2].forEach(n=>{if(dv(n)=='B'&&[...sel[n].values()].some(v=>v.d!='B'))$('d'+n).value='I';PM[n]=dv(n);});
@@ -434,6 +439,8 @@ static void handleRoot() {
     doc["lines1"] = s.lines1;
     doc["name1"] = s.name1;
     doc["name2"] = s.name2;
+    doc["disp1"] = s.disp1;         // ab 2.7.0
+    doc["disp2"] = s.disp2;
     doc["station2"] = s.station2Id;
     doc["types2"] = s.types2;
     doc["lines2"] = s.lines2;
@@ -541,6 +548,9 @@ static void handleSave() {
   // Stationsnamen (UTF-8, wie im Portal angezeigt), "" = unbekannt
   if (server->hasArg("n1")) s.name1 = formArg("n1", 60);
   if (server->hasArg("n2")) s.name2 = formArg("n2", 60);
+  // Anzeigenamen (leer = Name von der MVG); fehlt das Feld: unveraendert
+  if (server->hasArg("dn1")) s.disp1 = formArg("dn1", DISPLAY_NAME_MAX);
+  if (server->hasArg("dn2")) s.disp2 = formArg("dn2", DISPLAY_NAME_MAX);
   if (server->hasArg("station2")) {
     String station2 = formArg("station2", 40);
     if (station2.length() > 0 && !validStationId(station2)) {

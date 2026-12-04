@@ -31,6 +31,10 @@ struct DeviceSettings {
   // den Namen ohne MVG-Abfrage kennen.
   String name1;
   String name2;
+  // Anzeigenamen (UTF-8, optional, seit 2.7.0): stehen im Header statt
+  // name1/name2; leer = Name von der MVG
+  String disp1;
+  String disp2;
 
   // Optionale Station 2 ("" = keine), erreichbar ueber eine Taste mit
   // BTN_STATION2

@@ -168,6 +168,10 @@
 #define FULL_REFRESH_EVERY 10
 #define FULL_REFRESH_MIN 1
 #define FULL_REFRESH_MAX 60
+// Anzeigename je Station (Portal, optional): hoechstens so viele Bytes
+// UTF-8 (das Portal begrenzt auf 40 Zeichen; Umlaute brauchen 2 Bytes).
+// Zu lange Namen kuerzt das Display beim Zeichnen ohnehin auf die Breite.
+#define DISPLAY_NAME_MAX 80
 #define BUTTON_DEBOUNCE_MS 500UL       // Mindestabstand zwischen zwei gezaehlten Druecken
 #define BUTTON_EDGE_STABLE_MS 30UL     // Entprellung: Taste vorher so lange stabil
 #define BUTTON_LATCH_MAX_AGE_MS 15000UL // aeltere gemerkte Druecke verwerfen

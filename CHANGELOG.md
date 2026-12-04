@@ -15,6 +15,14 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   `WEEKLY_RESTART`, `WEEKLY_RESTART_WDAY` (0 = Sonntag),
   `WEEKLY_RESTART_HOUR` (4) und `WEEKLY_RESTART_MIN_UPTIME_MS` (1 h) in
   `config.h`; `checkWeeklyRestart()` im .ino nutzt `restartCleanly()`.
+- **Anzeigename je Station:** Im Portal kann jede Station unter „Station“
+  einen eigenen Namen bekommen (optional, bis 40 Zeichen), der oben im
+  Display statt des Namens von der MVG steht. Leer = Name von der MVG.
+  Bei einem Wechsel der Station wird das Feld geleert.
+- Technik: `disp1`/`disp2` (UTF-8, NVS `disp1`/`disp2`, JSON `disp1`/`disp2`,
+  Formular `dn1`/`dn2`, fehlt = unverändert), `DISPLAY_NAME_MAX` (80 Bytes)
+  in `config.h`; `fetchStationNames()` setzt den Anzeigenamen vor den
+  Namen von der MVG.
 
 ### Geändert
 - **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der

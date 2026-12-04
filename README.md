@@ -162,7 +162,8 @@ Fehlt etwas, ist die Stelle rot markiert.
    Haltestellen hilft der Link zur Karte. Mit *Auswählen* übernehmen –
    die Station erscheint als Karte, *Ändern* sucht eine andere. Die
    Station-ID lässt sich unter *Station-ID manuell eingeben* auch von
-   Hand eintragen.
+   Hand eintragen. Optional ein *Anzeigename* (bis 40 Zeichen): Er steht
+   oben im Display statt des Namens von der MVG, z.B. kürzer.
 2. **Verkehrsmittel:** S-Bahn, U-Bahn, Tram, Bus, Regionalzug.
    Gestrichelt = fährt an dieser Station nicht.
 3. **Richtungsanzeige:**

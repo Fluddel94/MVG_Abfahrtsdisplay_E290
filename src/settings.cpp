@@ -63,6 +63,8 @@ static const char* const KEY_INC_TEXT = "incText";   // seit 2.6.0
 static const char* const KEY_WEEKLY_RESTART = "wkRestart";   // seit 2.7.0
 static const char* const KEY_NAME1 = "name1";
 static const char* const KEY_NAME2 = "name2";
+static const char* const KEY_DISP1 = "disp1";   // seit 2.7.0
+static const char* const KEY_DISP2 = "disp2";
 
 DeviceSettings appSettings;
 
@@ -132,6 +134,8 @@ static void setDefaults(DeviceSettings& s) {
   s.stationId = STATION_GLOBAL_ID;
   s.name1 = "";
   s.name2 = "";
+  s.disp1 = "";
+  s.disp2 = "";
   s.lines1 = "";
   s.station2Id = STATION2_GLOBAL_ID;
   s.dir1 = (FEATURE_DIRECTION_VIEW && s.station2Id.length() == 0) ? 'U' : 'B';
@@ -175,6 +179,8 @@ static void validate(DeviceSettings& s) {
   s.station2Id.trim();
   if (s.stationId.length() == 0) s.name1 = "";
   if (s.station2Id.length() == 0) s.name2 = "";
+  if (s.stationId.length() == 0) s.disp1 = "";
+  if (s.station2Id.length() == 0) s.disp2 = "";
   s.types2 &= TYPE_ALL;
   if (s.types2 == 0) s.types2 = defaultTypes();
   s.lines1 = normalizeLines(s.lines1);
@@ -278,6 +284,8 @@ void settingsLoad() {
     readBool(prefs, KEY_WEEKLY_RESTART, s.weeklyRestart);
     readString(prefs, KEY_NAME1, s.name1);
     readString(prefs, KEY_NAME2, s.name2);
+    readString(prefs, KEY_DISP1, s.disp1);
+    readString(prefs, KEY_DISP2, s.disp2);
     prefs.end();
   }
 
@@ -348,6 +356,8 @@ bool settingsSave() {
   ok &= writeBool(prefs, KEY_WEEKLY_RESTART, appSettings.weeklyRestart);
   ok &= writeString(prefs, KEY_NAME1, appSettings.name1);
   ok &= writeString(prefs, KEY_NAME2, appSettings.name2);
+  ok &= writeString(prefs, KEY_DISP1, appSettings.disp1);
+  ok &= writeString(prefs, KEY_DISP2, appSettings.disp2);
   prefs.end();
 
   if (ok) storedValuesFound = true;
@@ -456,6 +466,11 @@ void settingsPrint() {
     Serial.print(s.name1);
     Serial.print(")");
   }
+  if (s.disp1.length()) {
+    Serial.print(", Anzeigename \"");
+    Serial.print(s.disp1);
+    Serial.print("\"");
+  }
   Serial.println();
   Serial.print("Richtung: ");
   if (s.dir1 == 'U') {
@@ -485,6 +500,11 @@ void settingsPrint() {
       Serial.print(" (");
       Serial.print(s.name2);
       Serial.print(")");
+    }
+    if (s.disp2.length()) {
+      Serial.print(", Anzeigename \"");
+      Serial.print(s.disp2);
+      Serial.print("\"");
     }
     Serial.print(", Verkehrsmittel-Bits 0x");
     Serial.print(s.types2, HEX);

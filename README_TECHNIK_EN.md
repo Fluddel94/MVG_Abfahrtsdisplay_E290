@@ -294,7 +294,8 @@ folder, the Arduino IDE only compiles this folder.
   `FULL_REFRESH_EVERY`, limited to `FULL_REFRESH_MIN`..`FULL_REFRESH_MAX`);
   added in 2.6.0: `incText` (disruption text in row 1, default
   `SHOW_INCIDENT_TEXT`); added in 2.7.0: `wkRestart` (weekly restart,
-  default `WEEKLY_RESTART`); "switchable" is `dir1` `U` in memory,
+  default `WEEKLY_RESTART`), `disp1`, `disp2` (display names, UTF-8,
+  empty = MVG name); "switchable" is `dir1` `U` in memory,
   stored in NVS as `dirView` + `dir1` `B` (so 2.2.0 still works after a
   downgrade; `zentrumIsH`, `defZentrum`, `qrOn` are still written too). If
   the new keys are missing (update from 2.2.0), `settingsLoad()` converts

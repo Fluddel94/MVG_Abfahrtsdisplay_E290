@@ -1,5 +1,5 @@
 // Version: 2.6.3
-// Letzte Änderung: 04.12.2026 18:40
+// Letzte Änderung: 04.12.2026 19:15
 #define FW_VERSION "2.6.3"
 
 // ------------------------------------------------------------
@@ -576,6 +576,9 @@ void fetchStationNames() {
   }
   if (fetched) settingsSaveStationNames(name1, name2);
 
+  // Anzeigename aus dem Portal hat Vorrang vor dem Namen von der MVG
+  if (appSettings.disp1.length()) name1 = appSettings.disp1;
+  if (appSettings.disp2.length()) name2 = appSettings.disp2;
   stationName = name1.length() ? utf8ToLatin1(name1) : String("Bahnhof");
   station2Name = name2.length() ? utf8ToLatin1(name2) : String("Station 2");
 }

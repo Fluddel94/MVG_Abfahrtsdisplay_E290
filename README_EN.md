@@ -166,7 +166,9 @@ entries are marked in red.
    with the same name, the map link helps. Confirm with *Auswählen*
    (select) – the stop appears as a card, *Ändern* (change) searches for
    another one. The stop ID can also be entered by hand under *Station-ID
-   manuell eingeben*.
+   manuell eingeben*. Optionally an *Anzeigename* (display name, up to 40
+   characters): it is shown at the top of the display instead of the MVG
+   name, e.g. a shorter one.
 2. **Verkehrsmittel** (modes of transport): S-Bahn, U-Bahn, Tram, Bus
    (city and regional bus), Regionalzug (regional train). Dashed = not
    served at this stop.
