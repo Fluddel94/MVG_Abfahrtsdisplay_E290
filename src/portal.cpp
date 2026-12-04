@@ -14,6 +14,10 @@
 #include <WebServer.h>
 #include <ArduinoJson.h>
 #include <Update.h>
+#include <HTTPClient.h>
+#include <NetworkClientSecure.h>
+#include <esp_ota_ops.h>
+#include <esp_timer.h>
 #include <esp_app_format.h>   // ESP_CHIP_ID_ESP32S3
 #include <time.h>
 #include "../config.h"
@@ -21,10 +25,14 @@
 #include "mvg_api.h"
 #include "portal.h"
 #include "wifi_conn.h"   // restartCleanly()
+#include "online_update.h"
+#include "extras.h"      // extrasOnlineUpdate()
 
 // Link zur Anleitung (Hilfe zu den Einstellungen)
 #define PORTAL_HELP_URL "https://github.com/Fluddel94/MVG_Abfahrtsdisplay_E290#einstellungsportal"
 #define PORTAL_TASK_STACK 8192
+#define DOWNLOAD_TASK_STACK 12288   // HTTPS-Download der Firmware (eigener Task)
+#define DOWNLOAD_BUFFER 4096        // Lesepuffer (Heap)
 
 // Kennung dieser Firmware: Hochgeladene Dateien muessen diesen Text
 // enthalten (er steht durch den Vergleich selbst in jeder Firmware ab
@@ -147,9 +155,11 @@ input[type=number]{width:5em;box-sizing:border-box;padding:8px;font-size:1em;bor
 <p id="closes" class="hint"></p>
 <div class="cb"><input type="checkbox" id="wr" name="wr" value="1" form="f"><label for="wr">W&ouml;chentlicher Neustart</label></div>
 <p class="hint">Einmal pro Woche in der Nacht auf Sonntag um 4 Uhr, gegen Speicherprobleme im Dauerbetrieb. Das Display ist dabei etwa eine Minute nicht zu sehen. Speichern mit &bdquo;Speichern&ldquo; unten.</p>
-<p><b>Firmware aktualisieren</b><br><span class="hint">Firmware-Datei (.bin) aus dem Release auf GitHub. Die Einstellungen bleiben erhalten.</span></p>
+<p><b>Firmware aktualisieren</b><br><span class="hint">Die Einstellungen bleiben erhalten. Startet die neue Firmware nicht richtig, kehrt das Display von selbst zur bisherigen zur&uuml;ck.</span></p>
+<div id="ou"><p><button type="button" id="ouBtn" onclick="ouCheck()">Nach Updates suchen</button></p><p id="ouMsg"></p></div>
+<details id="fwd"><summary>Firmware-Datei hochladen</summary><p class="hint">Datei (.bin) z.B. aus einem Release auf GitHub oder selbst kompiliert.</p>
 <p><input type="file" id="fw" accept=".bin"></p>
-<p><button type="button" id="fwBtn" onclick="upload()">Hochladen</button></p>
+<p><button type="button" id="fwBtn" onclick="upload()">Hochladen</button></p></details>
 <progress id="fwBar" max="100" value="0" style="width:100%;display:none"></progress>
 <p id="fwMsg"></p>
 <form method="post" action="/werkseinstellungen" onsubmit="return confirm('Alle Einstellungen inkl. WLAN löschen und neu starten?')">
@@ -179,8 +189,8 @@ function block(n){
   '<div id="sr'+n+'"><div class="row"><input type="text" id="q'+n+'" placeholder="Name der Haltestelle, z.B. Marienplatz"><button type="button" onclick="search('+n+')">Suchen</button></div><div id="res'+n+'" class="hint"></div></div>'+
   '<details id="man'+n+'"><summary>Station-ID manuell eingeben</summary><input type="text" id="id'+n+'"'+(n==1?' name="station"':'')+' placeholder="z.B. de:09162:2" onchange="setSt('+n+')"><p class="hint" id="nm'+n+'"></p>'+
   '<p class="hint">Die Suche nutzt die inoffizielle MVG-API. Klappt sie nicht, die ID aus der Haltestellenliste eintragen (siehe Anleitung).</p></details><p class="err" id="es'+n+'"></p>'+
-  '<div id="dnw'+n+'"><label for="dn'+n+'">Anzeigename <small>(optional)</small></label><input type="text" id="dn'+n+'" name="dn'+n+'" maxlength="40" oninput="upd()">'+
-  '<p class="hint">Steht oben im Display statt des Namens von der MVG, z.B. kürzer. Leer lassen = Name von der MVG.</p></div></div></div>'+
+  '<details id="dnw'+n+'"><summary>Anzeigename<span id="dns'+n+'"></span></summary><input type="text" id="dn'+n+'" name="dn'+n+'" maxlength="40" oninput="upd()">'+
+  '<p class="hint">Steht oben im Display statt des Namens von der MVG, z.B. kürzer. Leer lassen = Name von der MVG.</p></details></div></div>'+
   '<div id="more'+n+'"><div class="step"><span class="sn">2</span><div class="sb"><h3>Verkehrsmittel</h3><div class="chips">';
  TY.forEach((t,i)=>{h+='<label class="chip c'+TK[i]+'" id="ch'+t+n+'"><input type="checkbox" id="'+t+n+'"'+(n==1?' name="'+t+'"':'')+' onchange="tyc('+n+')"><span>'+TN[i]+'</span></label>';});
  h+='</div><p class="hint" id="tna'+n+'">Gestrichelt: fährt an dieser Station nicht.</p><p class="err" id="et'+n+'"></p><p class="hint" id="tyh'+n+'">Mit Linienauswahl zeigt das Display nur die gewählten Linien.</p></div></div>'+
@@ -216,7 +226,7 @@ function assign(v){if(K.L==v||K.M==v)return;if(K.L==3||K.L==0)K.L=v;else if(K.M=
 function upd(){const t=on2();
  $('no1').style.display=t?'':'none';
  [1,2].forEach(n=>{const d=dv(n),has=!!$('id'+n).value.trim();$('more'+n).style.display=has?'':'none';
-  $('dnw'+n).style.display=has?'':'none';$('dn'+n).placeholder=nmv[n]||'';
+  $('dnw'+n).style.display=has?'':'none';$('dn'+n).placeholder=nmv[n]||'';$('dns'+n).textContent=$('dn'+n).value.trim()?': '+$('dn'+n).value.trim():' (optional)';
   $('zb'+n).style.display=needZ(n)?'':'none';$('zb'+n).classList.toggle('need',needZ(n)&&!zv(n));
   const l=d=='U'?lab(1,sv()):lab(n,d);
   $('pv'+n).innerHTML=!has?'':d=='B'?'Display: '+view(n,'B')+', alle Richtungen gemischt.':
@@ -341,6 +351,29 @@ function upload(){
   else{$('fwMsg').textContent='Fehler: '+x.responseText+' Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;}};
  x.onerror=()=>{$('fwMsg').textContent='Verbindung abgebrochen. Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;};
  $('fwBtn').disabled=true;$('fwBar').style.display='';$('fwBar').value=0;$('fwMsg').textContent='Lade hoch ...';x.send(fd);}
+// Update per Knopf: GitHub fragen (das Display fragt, nicht der Browser)
+function ouBusy(b){$('ouBtn').disabled=b;$('fwBtn').disabled=b;}
+function ouCheck(){const M=$('ouMsg');ouBusy(true);M.textContent='Frage GitHub nach der neuesten Version …';
+ fetch('/update/pruefen').then(r=>r.json()).then(j=>{
+  if(j.s=='available'){M.innerHTML='Neue Version <b>'+esc(j.latest)+'</b> verfügbar (installiert: '+esc(j.installed)+'). <a target="_blank" rel="noopener" href="'+esc(j.notes)+'">Was ist neu?</a><br><button type="button" id="ouIn" style="margin-top:8px">Version '+esc(j.latest)+' installieren</button>';
+   $('ouIn').onclick=()=>ouInstall(j.latest);return;}
+  M.textContent={current:'Die Firmware ist aktuell ('+j.installed+').',newer:'Installiert ist '+j.installed+', neuer als das letzte Release '+j.latest+'.',
+   none:'Auf GitHub gibt es noch kein Release.',notfound:'Das Projekt wurde auf GitHub nicht gefunden.',offline:'GitHub ist nicht erreichbar – Internetverbindung prüfen.',
+   busy:'Es läuft bereits ein Update.'}[j.s]||('Unerwartete Antwort von GitHub (HTTP '+j.code+').');})
+ .catch(()=>{M.textContent='Keine Verbindung zum Display – bitte erneut versuchen.';}).finally(()=>{ouBusy(false);});}
+function ouInstall(v){if(!confirm('Version '+v+' installieren? Das Display lädt sie aus dem Internet und startet danach neu.'))return;
+ const M=$('ouMsg');ouBusy(true);
+ fetch('/update/installieren',{method:'POST',body:new URLSearchParams({v:v})}).then(r=>r.text().then(t=>{if(!r.ok)throw t;
+  M.textContent='Lade Version '+v+' …';$('fwBar').style.display='';$('fwBar').value=0;ouPoll(v,0);}))
+ .catch(t=>{M.textContent='Fehler: '+(typeof t=='string'&&t?t:'keine Verbindung zum Display.');ouBusy(false);});}
+function ouDone(){$('fwBar').value=100;$('ouMsg').textContent='Installiert. Das Display startet neu, die Einstellungen bleiben erhalten. Diese Seite ist danach wieder über „Einstellungen/Info“ (mittlere Taste 3 s) erreichbar.';}
+function ouPoll(v,miss){const M=$('ouMsg');
+ fetch('/update/status').then(r=>r.json()).then(j=>{
+  if(j.t>0){$('fwBar').value=j.b*100/j.t;M.textContent='Lade Version '+v+' … '+Math.round(j.b/1024)+' von '+Math.round(j.t/1024)+' KB';}
+  if(j.s=='running'){setTimeout(()=>ouPoll(v,0),1000);return;}
+  if(j.s=='done'){ouDone();return;}
+  M.textContent='Fehler: '+(j.e||'unbekannt')+' Die bisherige Firmware läuft weiter.';$('fwBar').style.display='none';ouBusy(false);})
+ .catch(()=>{if(miss<5)setTimeout(()=>ouPoll(v,miss+1),2000);else if($('fwBar').value>=99)ouDone();else M.textContent='Keine Verbindung zum Display. Läuft das Update noch, startet es danach von selbst neu.';});}
 block(1);block(2);
 $('help').href=S.help;$('id1').value=sid[1]=S.station;$('id2').value=sid[2]=S.station2;
 $('d1').value=S.d1;$('d2').value=S.dir2;
@@ -362,6 +395,7 @@ const nmP=[1,2].reduce((p,n)=>{const v=n==1?S.name1:S.name2;if(!$('id'+n).value.
 upd();
 $('f').addEventListener('change',e=>{if(!/^q\d/.test(e.target.id))setDirty();});$('f').addEventListener('input',e=>{if(!/^q\d/.test(e.target.id))setDirty();});
 $('wifi').textContent=S.wifi;$('rssi').textContent=S.rssi;$('version').textContent=S.version;$('ip').textContent=S.ip;
+if(S.ou===false){$('ou').style.display='none';$('fwd').open=true;}
 $('closes').textContent=S.closes?'Diese Seite ist bis '+S.closes+' Uhr erreichbar (erneut öffnen: mittlere Taste 3 s halten).':'';
 </script></body></html>)HTML";
 
@@ -385,6 +419,18 @@ static String updateError;       // "" = bisher kein Fehler
 static bool updateHeaderChecked = false;
 static bool markerFound = false;
 static size_t markerPos = 0;
+static bool uploadRejected = false;   // Upload, waehrend schon ein Update laeuft
+
+// Update per Knopfdruck (Download-Task)
+enum DownloadState : uint8_t { DL_IDLE, DL_RUNNING, DL_FAILED, DL_DONE };
+static volatile DownloadState dlState = DL_IDLE;
+static volatile uint32_t dlBytes = 0;
+static volatile int32_t dlTotal = -1;
+static String offerTag;       // aus der letzten Pruefung, "" = nichts angeboten
+static String offerVersion;
+
+// Neue Firmware, die noch bestaetigt werden muss (Rueckfall, siehe portal.h)
+static bool firmwarePending = false;
 
 // ------------------------------------------------------------
 // Hilfsfunktionen
@@ -474,6 +520,7 @@ static void handleRoot() {
   doc["closes"] = portalClosingTime();
   doc["help"] = PORTAL_HELP_URL;
   doc["fwMax"] = ESP.getFreeSketchSpace();   // Groesse des freien Programmbereichs
+  doc["ou"] = extrasOnlineUpdate();           // Update per Knopf (ab 2.7.0)
 
   String json;
   serializeJson(doc, json);
@@ -681,56 +728,79 @@ static bool checkImageHeader(const uint8_t* data, size_t length) {
   return chipId == ESP_CHIP_ID_ESP32S3;
 }
 
+// Schreiben einer neuen Firmware, gemeinsam fuer Datei-Upload und
+// Update-Knopf: Kopf und Kennung pruefen, in den freien Programmbereich
+// schreiben. Fehler landen in updateError, die bisherige Firmware bleibt.
+static void fwBegin() {
+  updateError = "";
+  updateHeaderChecked = false;
+  markerFound = false;
+  markerPos = 0;
+  // Groesse unbekannt: begrenzt auf den freien Programmbereich
+  if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
+    failUpdate("Update konnte nicht gestartet werden.");
+  }
+}
+
+static void fwWrite(const uint8_t* data, size_t length) {
+  if (updateError.length() > 0) return;
+  if (!updateHeaderChecked) {
+    updateHeaderChecked = true;
+    if (!checkImageHeader(data, length)) {
+      failUpdate("Das ist keine Firmware für dieses Board (ESP32-S3).");
+      return;
+    }
+  }
+  scanMarker(data, length);
+  if (Update.write((uint8_t*)data, length) != length) {
+    failUpdate(Update.getError() == UPDATE_ERROR_SPACE
+                   ? "Die Datei ist zu groß."
+                   : "Schreiben fehlgeschlagen.");
+  }
+}
+
+// true = Firmware vollstaendig und gueltig, startet nach dem Neustart
+static bool fwEnd() {
+  if (updateError.length() > 0) return false;
+  if (!updateHeaderChecked) {
+    failUpdate("Die Datei ist leer.");
+  } else if (!markerFound) {
+    failUpdate("Das ist keine Firmware für das Abfahrtsdisplay.");
+  } else if (!Update.end(true)) {
+    failUpdate("Die Datei ist beschädigt oder unvollständig.");
+  }
+  return updateError.length() == 0;
+}
+
 // Wird fuer jeden empfangenen Block der Datei aufgerufen
 static void handleUpdateUpload() {
   HTTPUpload& upload = server->upload();
 
   if (upload.status == UPLOAD_FILE_START) {
     openStart = millis();   // Portal waehrend des Uploads nicht schliessen
-    updateError = "";
-    updateHeaderChecked = false;
-    markerFound = false;
-    markerPos = 0;
+    // Laeuft schon ein Update (z.B. per Knopf), diesen Upload ignorieren
+    uploadRejected = updateRunning;
+    if (uploadRejected) return;
     updateRunning = true;
     Serial.print("Portal: Firmware-Upload ");
     Serial.println(upload.filename);
-    // Groesse unbekannt: begrenzt auf den freien Programmbereich
-    if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
-      failUpdate("Update konnte nicht gestartet werden.");
-    }
+    fwBegin();
 
   } else if (upload.status == UPLOAD_FILE_WRITE) {
-    if (updateError.length() > 0) return;
+    if (uploadRejected) return;
     openStart = millis();
-    if (!updateHeaderChecked) {
-      updateHeaderChecked = true;
-      if (!checkImageHeader(upload.buf, upload.currentSize)) {
-        failUpdate("Das ist keine Firmware für dieses Board (ESP32-S3).");
-        return;
-      }
-    }
-    scanMarker(upload.buf, upload.currentSize);
-    if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
-      failUpdate(Update.getError() == UPDATE_ERROR_SPACE
-                     ? "Die Datei ist zu groß."
-                     : "Schreiben fehlgeschlagen.");
-    }
+    fwWrite(upload.buf, upload.currentSize);
 
   } else if (upload.status == UPLOAD_FILE_END) {
-    if (updateError.length() > 0) return;
-    if (!updateHeaderChecked) {
-      failUpdate("Die Datei ist leer.");
-    } else if (!markerFound) {
-      failUpdate("Das ist keine Firmware für das Abfahrtsdisplay.");
-    } else if (!Update.end(true)) {
-      failUpdate("Die Datei ist beschädigt oder unvollständig.");
-    } else {
+    if (uploadRejected) return;
+    if (fwEnd()) {
       Serial.print("Portal: Firmware geschrieben, ");
       Serial.print(upload.totalSize);
       Serial.println(" Bytes");
     }
 
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
+    if (uploadRejected) return;
     failUpdate("Upload abgebrochen.");
     updateRunning = false;
     Serial.println("Portal: Firmware-Upload abgebrochen");
@@ -739,6 +809,11 @@ static void handleUpdateUpload() {
 
 // Nach dem Upload: Ergebnis an den Browser, bei Erfolg Neustart
 static void handleUpdateDone() {
+  if (uploadRejected) {
+    uploadRejected = false;
+    server->send(409, "text/plain; charset=utf-8", "Es läuft bereits ein Update.");
+    return;
+  }
   if (updateError.length() > 0 || !updateHeaderChecked) {
     String message = updateError.length() > 0 ? updateError : String("Keine Datei empfangen.");
     Serial.print("Portal: Firmware-Update fehlgeschlagen: ");
@@ -749,6 +824,199 @@ static void handleUpdateDone() {
   }
   server->send(200, "text/plain; charset=utf-8", "ok");
   pendingRestart = true;
+}
+
+// ------------------------------------------------------------
+// Update per Knopfdruck (Firmware von GitHub, siehe online_update.h)
+// ------------------------------------------------------------
+
+// HTTPS mit Zertifikatspruefung gegen das Zertifikatsbuendel des ESP32-Kerns
+static void secureClient(NetworkClientSecure& client, HTTPClient& http) {
+  client.useBuiltinCACertBundle();
+  http.setConnectTimeout(HTTP_TIMEOUT_MS);
+  http.setTimeout(HTTP_TIMEOUT_MS);
+}
+
+// GET .../releases/latest ohne der Weiterleitung zu folgen: HTTP-Code
+// (negativ = keine Verbindung), Ziel der Weiterleitung in location
+static int fetchLatestRedirect(String& location) {
+  NetworkClientSecure client;
+  HTTPClient http;
+  secureClient(client, http);
+  http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
+  const char* headerKeys[] = { "Location" };
+  http.collectHeaders(headerKeys, 1);
+  if (!http.begin(client, updateLatestUrl(UPDATE_REPOSITORY))) return -1;
+  int code = http.GET();
+  location = http.header("Location");
+  http.end();
+  return code;
+}
+
+// "/update/pruefen": neueste Version auf GitHub ermitteln (dauert einige
+// Sekunden, das Portal wartet so lange)
+static void handleUpdateCheck() {
+  if (!extrasOnlineUpdate()) {
+    server->send(403, "application/json", "{\"s\":\"off\"}");
+    return;
+  }
+  if (updateRunning) {
+    server->send(409, "application/json", "{\"s\":\"busy\"}");
+    return;
+  }
+  openStart = millis();
+  String location;
+  int code = fetchLatestRedirect(location);
+  UpdateCheckResult r = evaluateLatestRelease(code, location, UPDATE_REPOSITORY, firmwareVersionCopy);
+  bool offer = r.status == UPDATE_AVAILABLE;
+  offerTag = offer ? r.tag : String("");
+  offerVersion = offer ? r.latest : String("");
+  if (dlState != DL_RUNNING) dlState = DL_IDLE;
+
+  JsonDocument doc;
+  doc["s"] = updateStatusName(r.status);
+  doc["installed"] = firmwareVersionCopy;
+  if (r.latest.length()) {
+    doc["latest"] = r.latest;
+    doc["notes"] = updateNotesUrl(UPDATE_REPOSITORY, r.tag);
+  }
+  doc["code"] = code;
+  String json;
+  serializeJson(doc, json);
+  Serial.print("Portal: Update-Pruefung: ");
+  Serial.print(updateStatusName(r.status));
+  Serial.print(" (installiert ");
+  Serial.print(firmwareVersionCopy);
+  Serial.print(", neuestes ");
+  Serial.print(r.latest.length() ? r.latest : String("-"));
+  Serial.print(", HTTP ");
+  Serial.print(code);
+  Serial.println(")");
+  server->send(200, "application/json; charset=utf-8", json);
+}
+
+// Laedt firmware.bin des angebotenen Tags und schreibt sie wie einen
+// Datei-Upload. Waehrenddessen zeigt das Display "Firmware-Update laeuft"
+// (portalUpdateRunning()), nach Erfolg startet portalLoop() neu.
+static void downloadTask(void* param) {
+  (void)param;
+  String url = updateFirmwareUrl(UPDATE_REPOSITORY, offerTag);
+  Serial.print("Portal: lade Firmware ");
+  Serial.println(offerTag);
+  bool ok = false;
+  {
+    NetworkClientSecure client;
+    HTTPClient http;
+    secureClient(client, http);
+    // GitHub leitet auf seinen Download-Server weiter
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    int code = http.begin(client, url) ? http.GET() : -1;
+    if (code != 200) {
+      if (code == 404) updateError = "Das Release hat keine firmware.bin.";
+      else if (code <= 0) updateError = "Keine Verbindung zu GitHub.";
+      else updateError = "Download fehlgeschlagen (HTTP " + String(code) + ").";
+    } else {
+      int total = http.getSize();   // -1 = unbekannt
+      dlTotal = total;
+      fwBegin();
+      uint8_t* buf = (uint8_t*)malloc(DOWNLOAD_BUFFER);
+      if (buf == nullptr) failUpdate("Zu wenig Speicher.");
+      NetworkClient* stream = http.getStreamPtr();
+      size_t got = 0;
+      unsigned long lastData = millis();
+      while (updateError.length() == 0 && (total < 0 || got < (size_t)total)) {
+        size_t avail = stream->available();
+        if (avail == 0) {
+          if (!http.connected()) break;
+          if (millis() - lastData > HTTP_TIMEOUT_MS) {
+            failUpdate("Download abgebrochen (Zeitlimit).");
+            break;
+          }
+          vTaskDelay(pdMS_TO_TICKS(2));
+          continue;
+        }
+        // Der Dateikopf wird am ersten Block geprueft: kurz auf 16 Bytes warten
+        if (got == 0 && avail < 16 && millis() - lastData < 1000) {
+          vTaskDelay(pdMS_TO_TICKS(5));
+          continue;
+        }
+        int n = stream->readBytes(buf, min(avail, (size_t)DOWNLOAD_BUFFER));
+        if (n <= 0) continue;
+        fwWrite(buf, (size_t)n);
+        got += n;
+        dlBytes = got;
+        lastData = millis();
+        openStart = millis();   // Portal waehrend des Downloads offen halten
+      }
+      free(buf);
+      if (updateError.length() == 0 && total > 0 && got < (size_t)total) {
+        failUpdate("Download unvollständig.");
+      }
+      ok = fwEnd();
+      if (ok) {
+        Serial.print("Portal: Firmware geladen, ");
+        Serial.print((unsigned long)got);
+        Serial.println(" Bytes");
+      }
+    }
+    http.end();
+  }
+  if (ok) {
+    dlState = DL_DONE;
+    vTaskDelay(pdMS_TO_TICKS(3000));   // Seite sieht "fertig" noch
+    pendingRestart = true;
+  } else {
+    Update.abort();
+    Serial.print("Portal: Update fehlgeschlagen: ");
+    Serial.println(updateError);
+    dlState = DL_FAILED;
+    updateRunning = false;
+  }
+  vTaskDelete(nullptr);
+}
+
+// "/update/installieren" (POST, v = angebotene Version)
+static void handleUpdateInstall() {
+  if (!extrasOnlineUpdate()) {
+    server->send(403, "text/plain; charset=utf-8", "Update per Knopf ist abgeschaltet.");
+    return;
+  }
+  if (offerTag.length() == 0 || server->arg("v") != offerVersion) {
+    server->send(409, "text/plain; charset=utf-8", "Bitte zuerst nach Updates suchen.");
+    return;
+  }
+  if (updateRunning) {
+    server->send(409, "text/plain; charset=utf-8", "Es läuft bereits ein Update.");
+    return;
+  }
+  updateRunning = true;
+  updateError = "";
+  dlBytes = 0;
+  dlTotal = -1;
+  dlState = DL_RUNNING;
+  openStart = millis();
+  if (xTaskCreate(downloadTask, "fw-download", DOWNLOAD_TASK_STACK, nullptr, 1, nullptr) != pdPASS) {
+    dlState = DL_FAILED;
+    updateError = "Zu wenig Speicher.";
+    updateRunning = false;
+    server->send(500, "text/plain; charset=utf-8", "Zu wenig Speicher.");
+    return;
+  }
+  server->send(202, "text/plain; charset=utf-8", "ok");
+}
+
+// "/update/status": Fortschritt fuer die Seite
+static void handleUpdateStatus() {
+  JsonDocument doc;
+  DownloadState state = dlState;
+  doc["s"] = state == DL_RUNNING ? "running" : state == DL_FAILED ? "failed"
+           : state == DL_DONE ? "done" : "idle";
+  doc["b"] = (uint32_t)dlBytes;
+  if (dlTotal > 0) doc["t"] = (int32_t)dlTotal;
+  if (state == DL_FAILED) doc["e"] = updateError;
+  String json;
+  serializeJson(doc, json);
+  server->send(200, "application/json; charset=utf-8", json);
 }
 
 // ------------------------------------------------------------
@@ -788,6 +1056,9 @@ void portalOpen() {
   server->on("/name", HTTP_GET, handleName);
   server->on("/linien", HTTP_GET, handleLines);
   server->on("/update", HTTP_POST, handleUpdateDone, handleUpdateUpload);
+  server->on("/update/pruefen", HTTP_GET, handleUpdateCheck);
+  server->on("/update/installieren", HTTP_POST, handleUpdateInstall);
+  server->on("/update/status", HTTP_GET, handleUpdateStatus);
   server->onNotFound([]() {
     server->sendHeader("Location", "/");
     server->send(302, "text/plain", "");
@@ -824,6 +1095,35 @@ bool portalUpdateRunning() {
   return updateRunning;
 }
 
+// ------------------------------------------------------------
+// Neue Firmware bestaetigen (Rueckfall)
+// ------------------------------------------------------------
+
+// Der Arduino-Kern wuerde eine neue Firmware sofort als gut markieren;
+// so bleibt das portalFirmwareConfirm() ueberlassen.
+extern "C" bool verifyRollbackLater() {
+  return true;
+}
+
+void portalFirmwareCheck() {
+  esp_ota_img_states_t state;
+  if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK &&
+      state == ESP_OTA_IMG_PENDING_VERIFY) {
+    firmwarePending = true;
+    Serial.println("Neue Firmware: wird bestaetigt, sobald sie 30 s mit WLAN laeuft");
+  }
+}
+
+void portalFirmwareConfirm(bool force) {
+  if (!firmwarePending) return;
+  uint64_t up = (uint64_t)esp_timer_get_time() / 1000ULL;
+  bool wifi = WiFi.status() == WL_CONNECTED;
+  if (!force && !(wifi && up >= FIRMWARE_CONFIRM_WIFI_MS) && up < FIRMWARE_CONFIRM_MAX_MS) return;
+  esp_ota_mark_app_valid_cancel_rollback();
+  firmwarePending = false;
+  Serial.println("Neue Firmware bestaetigt");
+}
+
 bool portalLoop() {
   if (pendingRestart) {
     Serial.println("Portal: Firmware-Update fertig, Neustart");
@@ -832,6 +1132,7 @@ bool portalLoop() {
   }
   if (pendingReset) {
     Serial.println("Portal: Werkseinstellungen, Neustart");
+    portalFirmwareConfirm(true);   // gewollter Neustart: kein Rueckfall
     settingsFactoryReset();
     delay(1000);   // Antwortseite noch ausliefern
     restartCleanly();

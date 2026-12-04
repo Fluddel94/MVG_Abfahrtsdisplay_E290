@@ -26,9 +26,18 @@ String portalUrl();
 // Uhrzeit, zu der das Portal schliesst ("HH:MM"), "" wenn unbekannt
 String portalClosingTime();
 
-// true, solange ein Firmware-Upload laeuft bzw. nach Erfolg bis zum
-// Neustart. Dann nichts anderes zeichnen.
+// true, solange ein Firmware-Upload oder ein Update per Knopf laeuft bzw.
+// nach Erfolg bis zum Neustart. Dann nichts anderes zeichnen.
 bool portalUpdateRunning();
+
+// Rueckfall: Eine neue Firmware (Upload oder Update-Knopf) gilt erst als gut,
+// wenn sie FIRMWARE_CONFIRM_WIFI_MS mit WLAN laeuft (oder
+// FIRMWARE_CONFIRM_MAX_MS ohne). Startet sie vorher neu (z.B. Absturz),
+// kehrt der Bootloader von selbst zur vorherigen Firmware zurueck.
+// portalFirmwareCheck() einmal in setup(), portalFirmwareConfirm(false) in
+// jedem loop(); force = jetzt bestaetigen (vor einem gewollten Neustart).
+void portalFirmwareCheck();
+void portalFirmwareConfirm(bool force);
 
 // Regelmaessig in loop() aufrufen. Uebernimmt gespeicherte Einstellungen
 // (true = Einstellungen wurden geaendert, Anzeige neu aufbauen) und fuehrt

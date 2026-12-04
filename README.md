@@ -226,16 +226,29 @@ deinem WLAN die Einstellungen ändern – deshalb schließt es sich nach
 
 ## Update
 
-Haltestelle, WLAN und Einstellungen bleiben bei beiden Wegen erhalten.
+Haltestelle, WLAN und Einstellungen bleiben bei allen Wegen erhalten.
 
+- **Per Knopfdruck** (ab 2.7.0): im Portal unter *Firmware aktualisieren*
+  auf *Nach Updates suchen*. Gibt es eine neuere Version, zeigt das Portal
+  sie mit einem Link zu den Neuerungen; *Installieren* lädt sie direkt aus
+  dem aktuellen Release auf GitHub. Das Display zeigt währenddessen
+  „Firmware-Update läuft“ und startet danach neu. GitHub sieht dabei nur
+  die Adresse deines Internetanschlusses, und gefragt wird nur, wenn du
+  den Knopf drückst.
 - **Mit Kabel:** Web-Installer öffnen, **Installieren**, Display wählen,
   *Update MVG Abfahrtsdisplay*.
   Fragt der Installer nach *Erase device*: Häkchen **weglassen**, sonst sind
   WLAN und Haltestelle weg.
-- **Ohne Kabel:** Datei `firmware.bin` aus dem
+- **Als Datei:** `firmware.bin` aus dem
   [aktuellen Release](https://github.com/Fluddel94/MVG_Abfahrtsdisplay_E290/releases/latest)
-  herunterladen, im Portal unter *Firmware aktualisieren* auswählen und
-  *Hochladen*. Das Display startet danach neu.
+  herunterladen, im Portal unter *Firmware aktualisieren* →
+  *Firmware-Datei hochladen* auswählen und *Hochladen*. Das Display
+  startet danach neu.
+
+Startet eine neue Firmware nicht richtig (Absturz in den ersten 30
+Sekunden mit WLAN), kehrt das Display beim nächsten Start von selbst zur
+bisherigen Version zurück. Geräte mit 2.6.3 oder älter haben den Knopf noch
+nicht: die 2.7.0 einmal als Datei oder per Kabel installieren.
 
 ## WLAN ändern
 

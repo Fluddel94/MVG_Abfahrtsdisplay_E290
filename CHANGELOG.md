@@ -23,6 +23,24 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   Formular `dn1`/`dn2`, fehlt = unverändert), `DISPLAY_NAME_MAX` (80 Bytes)
   in `config.h`; `fetchStationNames()` setzt den Anzeigenamen vor den
   Namen von der MVG.
+- **Update per Knopfdruck:** Im Portal unter „Gerät“ → „Firmware
+  aktualisieren“ fragt *Nach Updates suchen* GitHub nach der neuesten
+  Version und bietet sie mit Link zu den Neuerungen an; *Installieren* lädt
+  sie direkt aufs Display (HTTPS mit Zertifikatsprüfung) und startet neu.
+  Gefragt wird nur auf Knopfdruck. Der Datei-Upload ist jetzt unter
+  „Firmware-Datei hochladen“ eingeklappt.
+- **Rückfall auf die bisherige Firmware:** Eine neue Firmware (Knopf oder
+  Datei) gilt erst als gut, wenn sie 30 s mit WLAN läuft (10 Min. ohne).
+  Stürzt sie vorher ab, startet das Display wieder mit der vorherigen.
+- Technik: neue Dateien `src/online_update.h/.cpp` (Version aus der
+  Weiterleitung von `…/releases/latest`, Vergleich nach Semantic
+  Versioning), Portal-Adressen `/update/pruefen`, `/update/installieren`,
+  `/update/status`, Download-Task in `portal.cpp`; `UPDATE_REPOSITORY`,
+  `FIRMWARE_CONFIRM_WIFI_MS`, `FIRMWARE_CONFIRM_MAX_MS` in `config.h`;
+  `verifyRollbackLater()`, `portalFirmwareCheck()`,
+  `portalFirmwareConfirm()`; neue Andockstelle `extrasOnlineUpdate()`
+  (Standard an, eigene Varianten schalten den Knopf damit ab).
+  Firmware rund 83 KB größer (Zertifikatsbündel).
 
 ### Geändert
 - **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der

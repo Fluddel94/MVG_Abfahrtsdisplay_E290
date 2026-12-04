@@ -166,7 +166,8 @@ folder, the Arduino IDE only compiles this folder.
 | `partitions.csv` | partition scheme – never change it, otherwise stored settings are lost on updates |
 | `src/settings.h/.cpp` | settings in device storage (NVS), defaults from `config.h` |
 | `src/improv_serial.h/.cpp` | Wi-Fi setup via USB from the browser (Improv Serial) |
-| `src/portal.h/.cpp` | settings portal on the home network (web page, stop search, directions, line list, firmware upload) |
+| `src/portal.h/.cpp` | settings portal on the home network (web page, stop search, directions, line list, firmware upload, update button, rollback) |
+| `src/online_update.h/.cpp` | update button: version of the latest release from the GitHub redirect, version comparison (pure data logic) |
 | `src/mvg_api.h/.cpp` | fetching and processing the MVG API |
 | `src/line_select.h/.cpp` | line selection: collect the line list for the portal, evaluate the stored selection (pure data logic) |
 | `src/debug_log.h` | additional diagnostics in the serial monitor (`DEBUG_LOG` in `config.h`) |
@@ -307,6 +308,21 @@ folder, the Arduino IDE only compiles this folder.
   `docs/manifest.json` – only then does the installer offer *Update*
   without erasing. Never change the marker `FIRMWARE_MARKER` (firmware
   upload in the portal, check in the export script).
+- **Update button** (from 2.7.0): `/update/pruefen` requests
+  `https://github.com/<UPDATE_REPOSITORY>/releases/latest` without
+  following the redirect and reads the version from its target
+  (`…/releases/tag/vX.Y.Z`, no GitHub API); `/update/installieren`
+  downloads `…/releases/download/<tag>/firmware.bin` in its own task over
+  HTTPS (certificate bundle of the ESP32 core) and writes it with the same
+  checks as the file upload; `/update/status` reports the progress. So
+  every release needs the tag `vX.Y.Z` and an attached file named exactly
+  `firmware.bin`. Your own variant turns the button off with
+  `extrasOnlineUpdate()` = false (`extras.h`).
+- **Rollback:** `verifyRollbackLater()` (in `portal.cpp`) returns `true`,
+  so the Arduino core does not confirm a new firmware by itself.
+  `portalFirmwareConfirm()` confirms it after `FIRMWARE_CONFIRM_WIFI_MS`
+  (30 s) with Wi-Fi or `FIRMWARE_CONFIRM_MAX_MS` (10 min) without; if it
+  restarts before, the bootloader boots the previous firmware.
 - **Settings/info screen** (middle button 3 s): `displayShowInfo()` in
   `display.cpp` – QR code for the portal address (`drawQr()` with fixed
   module size `INFO_QR_SCALE`), version below (suffix from "-" on a second

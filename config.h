@@ -172,6 +172,15 @@
 // UTF-8 (das Portal begrenzt auf 40 Zeichen; Umlaute brauchen 2 Bytes).
 // Zu lange Namen kuerzt das Display beim Zeichnen ohnehin auf die Breite.
 #define DISPLAY_NAME_MAX 80
+// Update per Knopfdruck im Portal: GitHub-Repository, dessen Releases
+// angeboten werden (Datei firmware.bin, Tag vX.Y.Z). Ein Fork traegt hier
+// sein eigenes ein.
+#define UPDATE_REPOSITORY "Fluddel94/MVG_Abfahrtsdisplay_E290"
+// Rueckfall: Neue Firmware gilt erst als gut, wenn sie so lange mit WLAN
+// laeuft (oder FIRMWARE_CONFIRM_MAX_MS ohne WLAN). Startet sie vorher neu,
+// kehrt das Geraet von selbst zur vorherigen Firmware zurueck.
+#define FIRMWARE_CONFIRM_WIFI_MS 30000ULL
+#define FIRMWARE_CONFIRM_MAX_MS 600000ULL
 #define BUTTON_DEBOUNCE_MS 500UL       // Mindestabstand zwischen zwei gezaehlten Druecken
 #define BUTTON_EDGE_STABLE_MS 30UL     // Entprellung: Taste vorher so lange stabil
 #define BUTTON_LATCH_MAX_AGE_MS 15000UL // aeltere gemerkte Druecke verwerfen

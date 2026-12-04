@@ -166,7 +166,8 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
 | `partitions.csv` | Partitionsschema – nie ändern, sonst gehen die gespeicherten Einstellungen bei Updates verloren |
 | `src/settings.h/.cpp` | Einstellungen im Gerätespeicher (NVS), Standardwerte aus `config.h` |
 | `src/improv_serial.h/.cpp` | WLAN-Einrichtung per USB aus dem Browser (Improv Serial) |
-| `src/portal.h/.cpp` | Einstellungsportal im Heimnetz (Webseite, Stationssuche, Richtungen, Linienliste, Firmware-Upload) |
+| `src/portal.h/.cpp` | Einstellungsportal im Heimnetz (Webseite, Stationssuche, Richtungen, Linienliste, Firmware-Upload, Update per Knopf, Rückfall) |
+| `src/online_update.h/.cpp` | Update per Knopf: Version des neuesten Releases aus der GitHub-Weiterleitung, Versionsvergleich (reine Datenlogik) |
 | `src/mvg_api.h/.cpp` | Abruf und Auswertung der MVG-API |
 | `src/line_select.h/.cpp` | Linienauswahl: Linienliste fürs Portal sammeln, gespeicherte Auswahl auswerten (reine Datenlogik) |
 | `src/debug_log.h` | Zusätzliche Diagnose im seriellen Monitor (`DEBUG_LOG` in `config.h`) |
@@ -306,6 +307,21 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   `docs/manifest.json` übereinstimmen – nur dann bietet der Installer
   *Update* ohne Löschen an. Die Kennung `FIRMWARE_MARKER` (Firmware-Upload
   im Portal, Prüfung im Export-Skript) nie ändern.
+- **Update per Knopf** (ab 2.7.0): `/update/pruefen` holt
+  `https://github.com/<UPDATE_REPOSITORY>/releases/latest` ohne der
+  Weiterleitung zu folgen und liest die Version aus dem Ziel
+  (`…/releases/tag/vX.Y.Z`, keine GitHub-API); `/update/installieren` lädt
+  `…/releases/download/<Tag>/firmware.bin` in einem eigenen Task über HTTPS
+  (Zertifikatsbündel des ESP32-Kerns) und schreibt sie mit denselben
+  Prüfungen wie der Datei-Upload; `/update/status` liefert den Fortschritt.
+  Jedes Release braucht daher den Tag `vX.Y.Z` und eine angehängte Datei,
+  die genau `firmware.bin` heißt. Eine eigene Variante schaltet den Knopf
+  mit `extrasOnlineUpdate()` = false ab (`extras.h`).
+- **Rückfall:** `verifyRollbackLater()` (in `portal.cpp`) gibt `true`
+  zurück, der Arduino-Kern bestätigt neue Firmware also nicht selbst.
+  `portalFirmwareConfirm()` bestätigt sie nach `FIRMWARE_CONFIRM_WIFI_MS`
+  (30 s) mit WLAN bzw. `FIRMWARE_CONFIRM_MAX_MS` (10 Min.) ohne; startet
+  sie vorher neu, bootet der Bootloader die vorherige Firmware.
 - **Einstellungen/Info** (mittlere Taste 3 s): `displayShowInfo()` in
   `display.cpp` – QR-Code zur Portal-Adresse (`drawQr()` mit fester
   Modulgröße `INFO_QR_SCALE`), Version darunter (Zusatz ab „-“ ggf. in

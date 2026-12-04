@@ -44,3 +44,9 @@ void extrasWifiChanged();
 // Zusatz zur Versionsnummer, z.B. "-variante" (Standard: "").
 // Erscheint im seriellen Monitor und auf dem Bildschirm Einstellungen/Info.
 const char* extrasVersionSuffix();
+
+// true = Update per Knopfdruck im Portal anbieten (laedt die Firmware des
+// oeffentlichen Projekts von GitHub). Eine eigene Variante sollte false
+// liefern, sonst ueberschreibt der Knopf sie mit der oeffentlichen Firmware.
+// Der Datei-Upload im Portal bleibt immer moeglich. Standard: true.
+bool extrasOnlineUpdate();

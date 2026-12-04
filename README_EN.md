@@ -232,15 +232,28 @@ Wi-Fi can change the settings – that is why it closes by itself after
 
 ## Update
 
-Stop, Wi-Fi and settings are preserved either way.
+Stop, Wi-Fi and settings are preserved in every case.
 
+- **By button** (from 2.7.0): in the portal under *Firmware aktualisieren*
+  click *Nach Updates suchen* (check for updates). If there is a newer
+  version, the portal shows it with a link to what is new; *Installieren*
+  downloads it directly from the latest release on GitHub. Meanwhile the
+  display shows "Firmware-Update läuft" and restarts afterwards. GitHub
+  only sees the address of your internet connection, and it is only asked
+  when you press the button.
 - **With cable:** open the web installer, **Installieren**, select the
   display, *Update MVG Abfahrtsdisplay*. If the installer asks about
   *Erase device*: **leave it unticked**, otherwise Wi-Fi and stop are gone.
-- **Without cable:** download `firmware.bin` from the
+- **As a file:** download `firmware.bin` from the
   [latest release](https://github.com/Fluddel94/MVG_Abfahrtsdisplay_E290/releases/latest),
-  select it in the portal under *Firmware aktualisieren* and click
-  *Hochladen* (upload). The display restarts afterwards.
+  select it in the portal under *Firmware aktualisieren* →
+  *Firmware-Datei hochladen* (upload firmware file) and click *Hochladen*
+  (upload). The display restarts afterwards.
+
+If a new firmware does not start properly (crash within the first 30
+seconds with Wi-Fi), the display goes back to the previous version by
+itself on the next start. Devices with 2.6.3 or older do not have the
+button yet: install 2.7.0 once as a file or by cable.
 
 ## Change Wi-Fi
 

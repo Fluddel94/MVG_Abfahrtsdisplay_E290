@@ -13,3 +13,4 @@ __attribute__((weak)) void extrasStatus(bool hasError) { (void)hasError; }
 __attribute__((weak)) bool extrasHandlesWifiReconnect() { return false; }
 __attribute__((weak)) void extrasWifiChanged() {}
 __attribute__((weak)) const char* extrasVersionSuffix() { return ""; }
+__attribute__((weak)) bool extrasOnlineUpdate() { return true; }
