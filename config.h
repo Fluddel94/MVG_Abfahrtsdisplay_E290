@@ -181,6 +181,16 @@
 // das Geraet neu - aber nur, wenn seit dem Start schon einmal ein Abruf
 // geklappt hat (sonst Neustart-Schleife, falls die MVG laenger ausfaellt).
 #define API_RESTART_AFTER_MS 600000UL
+// Woechentlicher Neustart: 1 = an (Standardwert, im Portal unter "Geraet"
+// abschaltbar). Das Geraet startet einmal pro Woche neu, zur ersten
+// Gelegenheit in dieser Stunde (nicht bei offenem Portal). Nicht 2-3 Uhr:
+// dort liegt die Zeitumstellung.
+#define WEEKLY_RESTART 1
+#define WEEKLY_RESTART_WDAY 0      // Wochentag, 0 = Sonntag
+#define WEEKLY_RESTART_HOUR 4      // Stunde (Ortszeit)
+// Kein Neustart, wenn das Geraet erst so kurz laeuft (sonst in derselben
+// Stunde gleich nochmal)
+#define WEEKLY_RESTART_MIN_UPTIME_MS 3600000ULL
 // Startbildschirm (Projektname + Version) mindestens so lange zeigen.
 // WLAN, Uhrzeit und erster Abruf laufen im Hintergrund weiter.
 #define SPLASH_DURATION_MS 5000UL

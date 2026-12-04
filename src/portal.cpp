@@ -145,6 +145,8 @@ input[type=number]{width:5em;box-sizing:border-box;padding:8px;font-size:1em;bor
 <span class="hint">&Auml;ndern: im Web-Installer &bdquo;Change Wi-Fi&ldquo;.</span></p>
 <p>Firmware <span id="version"></span> &middot; IP <span id="ip"></span></p>
 <p id="closes" class="hint"></p>
+<div class="cb"><input type="checkbox" id="wr" name="wr" value="1" form="f"><label for="wr">W&ouml;chentlicher Neustart</label></div>
+<p class="hint">Einmal pro Woche in der Nacht auf Sonntag um 4 Uhr, gegen Speicherprobleme im Dauerbetrieb. Das Display ist dabei etwa eine Minute nicht zu sehen. Speichern mit &bdquo;Speichern&ldquo; unten.</p>
 <p><b>Firmware aktualisieren</b><br><span class="hint">Firmware-Datei (.bin) aus dem Release auf GitHub. Die Einstellungen bleiben erhalten.</span></p>
 <p><input type="file" id="fw" accept=".bin"></p>
 <p><button type="button" id="fwBtn" onclick="upload()">Hochladen</button></p>
@@ -338,7 +340,7 @@ block(1);block(2);
 $('help').href=S.help;$('id1').value=sid[1]=S.station;$('id2').value=sid[2]=S.station2;
 $('d1').value=S.d1;$('d2').value=S.dir2;
 [['z1',S.z1],['z2',S.z2],['s1',S.s1],['min',S.min?'1':'0']].forEach(([n,v])=>{const r=document.querySelector('input[name='+n+'][value="'+v+'"]');if(r)r.checked=true;});
-K.L=S.keyL;K.M=S.keyM;$('back').checked=S.back!==false;$('inc').checked=S.inc!==false;$('fr').value=S.fr||10;
+K.L=S.keyL;K.M=S.keyM;$('back').checked=S.back!==false;$('inc').checked=S.inc!==false;$('fr').value=S.fr||10;$('wr').checked=S.wr!==false;$('wr').addEventListener('change',setDirty);
 $('it'+(S.it===false?0:1)).checked=true;const incw=()=>{$('incw').style.display=$('inc').checked?'':'none';};$('inc').addEventListener('change',incw);incw();
 TY.forEach((t,i)=>{$(t+'1').checked=S[t];$(t+'2').checked=!!(S.types2&(1<<i));});
 $('qrTitle').value=S.qrTitle;$('qrSsid').value=S.qrSsid;if(S.qrPassSet)$('qrPass').placeholder='unverändert';
@@ -447,6 +449,7 @@ static void handleRoot() {
     doc["back"] = s.viewAutoBack;   // ab 2.4.0
     doc["inc"] = s.showIncidents;   // ab 2.5.0
     doc["it"] = s.incidentText;     // ab 2.6.0
+    doc["wr"] = s.weeklyRestart;    // ab 2.7.0
     doc["fr"] = s.fullRefreshMin;
     doc["sbahn"] = s.showSbahn;
     doc["ubahn"] = s.showUbahn;
@@ -501,7 +504,8 @@ static void handleSave() {
   // Kennung; Zentrum-Kennung z1/z2: H, R oder K (keine); Startansicht s1
   // H/R. Tasten keyL/keyM (BTN_...), Abfahrtszeit min 0/1, Auto-Reset
   // back (Haekchen), Stoerungen inc (Haekchen), Stoerungstext it 0/1 (fehlt
-  // = unveraendert), Full Refresh fr (Minuten).
+  // = unveraendert), Full Refresh fr (Minuten), woechentlicher Neustart wr
+  // (Haekchen).
   // Unbrauchbare Werte korrigiert settingsSave() (validate).
   s.dir1 = formChar("d1", "BUHR", 'B');
   s.zentrum1 = formChar("z1", "HRK", 'K');
@@ -512,6 +516,7 @@ static void handleSave() {
   s.showMinutes = server->arg("min") == "1";
   s.viewAutoBack = server->hasArg("back");
   s.showIncidents = server->hasArg("inc");
+  s.weeklyRestart = server->hasArg("wr");
   if (server->hasArg("it")) s.incidentText = server->arg("it") == "1";
   // Full Refresh: leer/ungueltig = bisheriger Wert, sonst 1..60 (validate)
   long refreshMin = server->arg("fr").toInt();

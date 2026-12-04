@@ -293,7 +293,7 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   seit 2.5.0 `showInc` (Warndreieck, Standard `SHOW_INCIDENTS`) und
   `fullRef` (Full Refresh alle n Minuten, Standard `FULL_REFRESH_EVERY`,
   begrenzt auf `FULL_REFRESH_MIN`..`FULL_REFRESH_MAX`); seit 2.6.0
-  `incText` (Störungstext in Zeile 1, Standard `SHOW_INCIDENT_TEXT`); „umschaltbar“ ist `dir1` `U` im
+  `incText` (Störungstext in Zeile 1, Standard `SHOW_INCIDENT_TEXT`); seit 2.7.0 `wkRestart` (wöchentlicher Neustart, Standard `WEEKLY_RESTART`); „umschaltbar“ ist `dir1` `U` im
   Speicher, im NVS als `dirView` + `dir1` `B` (damit 2.2.0 nach einem
   Downgrade passt; auch `zentrumIsH`, `defZentrum`, `qrOn` werden weiter
   geschrieben). Fehlen die neuen Schlüssel (Update von 2.2.0), übernimmt

@@ -212,6 +212,10 @@ Außerdem:
   und Passwort des WLANs, das Gäste per QR-Code bekommen sollen. Das
   Passwort steht dann gut lesbar auf dem Display – nimm also nur ein
   WLAN, das du teilen möchtest.
+- **Wöchentlicher Neustart** (unter „Gerät“, Standard: an): Das Display
+  startet einmal pro Woche in der Nacht auf Sonntag um 4 Uhr neu, gegen
+  Speicherprobleme im Dauerbetrieb. Dabei ist es etwa eine Minute nicht zu
+  sehen. Ist das Portal die ganze Stunde offen, entfällt er in dieser Woche.
 - **Firmware aktualisieren:** siehe [Update](#update).
 - **Werkseinstellungen:** löscht alle Einstellungen inklusive WLAN.
 

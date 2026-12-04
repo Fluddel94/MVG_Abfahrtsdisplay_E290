@@ -60,6 +60,7 @@ static const char* const KEY_AUTO_BACK = "autoBack";   // seit 2.4.0
 static const char* const KEY_SHOW_INC = "showInc";
 static const char* const KEY_FULL_REFRESH = "fullRef";
 static const char* const KEY_INC_TEXT = "incText";   // seit 2.6.0
+static const char* const KEY_WEEKLY_RESTART = "wkRestart";   // seit 2.7.0
 static const char* const KEY_NAME1 = "name1";
 static const char* const KEY_NAME2 = "name2";
 
@@ -148,6 +149,7 @@ static void setDefaults(DeviceSettings& s) {
   s.showIncidents = SHOW_INCIDENTS;
   s.incidentText = SHOW_INCIDENT_TEXT;
   s.fullRefreshMin = FULL_REFRESH_EVERY;
+  s.weeklyRestart = WEEKLY_RESTART;
 }
 
 static bool validKey(uint8_t key, bool middle) {
@@ -273,6 +275,7 @@ void settingsLoad() {
     readBool(prefs, KEY_SHOW_INC, s.showIncidents);
     readBool(prefs, KEY_INC_TEXT, s.incidentText);
     readUChar(prefs, KEY_FULL_REFRESH, s.fullRefreshMin);
+    readBool(prefs, KEY_WEEKLY_RESTART, s.weeklyRestart);
     readString(prefs, KEY_NAME1, s.name1);
     readString(prefs, KEY_NAME2, s.name2);
     prefs.end();
@@ -342,6 +345,7 @@ bool settingsSave() {
   ok &= writeBool(prefs, KEY_SHOW_INC, appSettings.showIncidents);
   ok &= writeBool(prefs, KEY_INC_TEXT, appSettings.incidentText);
   ok &= writeUChar(prefs, KEY_FULL_REFRESH, appSettings.fullRefreshMin);
+  ok &= writeBool(prefs, KEY_WEEKLY_RESTART, appSettings.weeklyRestart);
   ok &= writeString(prefs, KEY_NAME1, appSettings.name1);
   ok &= writeString(prefs, KEY_NAME2, appSettings.name2);
   prefs.end();
@@ -506,6 +510,8 @@ void settingsPrint() {
   Serial.print(", Full Refresh alle ");
   Serial.print(s.fullRefreshMin);
   Serial.println(" Min.");
+  Serial.print("Woechentlicher Neustart: ");
+  Serial.println(s.weeklyRestart ? "an" : "aus");
   Serial.print("WLAN-QR: ");
   if (s.keyMid == BTN_WIFI_QR) {
     Serial.print("an, Titel \"");

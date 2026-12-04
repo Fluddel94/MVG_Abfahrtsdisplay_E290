@@ -57,6 +57,8 @@ struct DeviceSettings {
   bool incidentText;
   // Full Refresh alle so viele Minuten (FULL_REFRESH_MIN..MAX)
   uint8_t fullRefreshMin;
+  // Woechentlicher Neustart (WEEKLY_RESTART_WDAY/_HOUR in config.h)
+  bool weeklyRestart;
 
   // Verkehrsmittel Station 1 (mindestens eines ist true)
   bool showSbahn;

@@ -216,6 +216,10 @@ Also:
   heading, name and password of the Wi-Fi your guests should get via QR
   code. The password is shown clearly readable on the display – so only
   use a network you want to share.
+- **Wöchentlicher Neustart** (weekly restart, under "Gerät", default:
+  on): the display restarts once a week in the night to Sunday at 4 a.m.,
+  against memory problems in continuous operation. It is not visible for
+  about a minute. If the portal is open for that whole hour, it is skipped that week.
 - **Firmware aktualisieren** (update firmware): see [Update](#update).
 - **Werkseinstellungen** (factory reset): deletes all settings including
   Wi-Fi.

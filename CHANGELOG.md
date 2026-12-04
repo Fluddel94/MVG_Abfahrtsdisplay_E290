@@ -6,6 +6,16 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **Wöchentlicher Neustart:** Das Display startet einmal pro Woche in der
+  Nacht auf Sonntag um 4 Uhr neu (gegen Speicherprobleme im Dauerbetrieb).
+  Abschaltbar im Portal unter „Gerät“, ab Werk an. Kein Neustart bei
+  offenem Portal oder ohne gestellte Uhr.
+- Technik: `weeklyRestart`, NVS `wkRestart`, JSON/Formular `wr`;
+  `WEEKLY_RESTART`, `WEEKLY_RESTART_WDAY` (0 = Sonntag),
+  `WEEKLY_RESTART_HOUR` (4) und `WEEKLY_RESTART_MIN_UPTIME_MS` (1 h) in
+  `config.h`; `checkWeeklyRestart()` im .ino nutzt `restartCleanly()`.
+
 ### Geändert
 - **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der
   Verkehrsmittel (S-Bahn, U-Bahn, Bus, Tram, Regionalzug) statt des

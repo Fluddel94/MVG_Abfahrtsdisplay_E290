@@ -1,5 +1,5 @@
 // Version: 2.6.3
-// Letzte Änderung: 04.12.2026 18:10
+// Letzte Änderung: 04.12.2026 18:40
 #define FW_VERSION "2.6.3"
 
 // ------------------------------------------------------------
@@ -349,6 +349,8 @@ void loop() {
 
   // Im Portal gespeicherte Einstellungen uebernehmen
   if (portalLoop()) applyNewSettings();
+
+  checkWeeklyRestart();
 
   // Ersteinrichtung: ohne Station bleibt das Portal offen und der
   // Einrichtungs-Screen stehen
@@ -992,6 +994,22 @@ String firmwareVersionText() {
 // Verbindung bzw. bis zum WLAN-Fehlerbildschirm stehen.
 
 // true, solange der Startbildschirm noch stehen bleiben soll
+// Woechentlicher Neustart (Haekchen im Portal unter "Geraet"): in der
+// Stunde WEEKLY_RESTART_HOUR am Tag WEEKLY_RESTART_WDAY, zur ersten
+// Gelegenheit. Nur mit gestellter Uhr und WLAN (Aufruf in loop() nach der
+// WLAN-Pruefung), nicht bei offenem Portal und nicht kurz nach einem Start.
+void checkWeeklyRestart() {
+  if (!appSettings.weeklyRestart || portalIsOpen()) return;
+  if (uptimeMs() < WEEKLY_RESTART_MIN_UPTIME_MS) return;
+  time_t nowRaw = time(nullptr);
+  struct tm nowInfo;
+  localtime_r(&nowRaw, &nowInfo);
+  if (nowInfo.tm_year < 120) return;   // Uhr noch nicht gestellt (vor 2020)
+  if (nowInfo.tm_wday != WEEKLY_RESTART_WDAY || nowInfo.tm_hour != WEEKLY_RESTART_HOUR) return;
+  Serial.println("Woechentlicher Neustart");
+  restartCleanly();
+}
+
 bool splashShowing() {
   return millis() - splashStart < SPLASH_DURATION_MS;
 }
