@@ -7,6 +7,10 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der
+  Verkehrsmittel (S-Bahn, U-Bahn, Bus, Tram, Regionalzug) statt des
+  Boardnamens. Technik: neue Datei `src/splash_icons.h` (XBM, 32 px hoch,
+  eigene Nachzeichnung nach den MVV-Symbolen).
 - Doku: README (deutsch und englisch) zeigt links oben ein Foto des
   Gehäuses Slim statt des Marienplatz-Bildes und verlinkt das Gehäuse
   Slim zusätzlich auf MakerWorld.

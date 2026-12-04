@@ -346,6 +346,9 @@ The print files are also available on MakerWorld:
   public domain. Tram, night tram, bus and train symbols are our own pixel
   graphics. The line symbols may be trademarks of their respective owners
   (MVV, MVG, DB).
+- **Transport symbols** on the start screen (`src/splash_icons.h`): our
+  own pixel graphics modelled on the MVV symbols; they may also be
+  trademarks of their respective owners.
 - **Stop list** `haltestellen/`: Münchner Verkehrs- und Tarifverbund GmbH
   (MVV), CC BY 4.0, details in
   [`haltestellen/README.md`](haltestellen/README.md).

@@ -172,6 +172,7 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
 | `src/debug_log.h` | Zusätzliche Diagnose im seriellen Monitor (`DEBUG_LOG` in `config.h`) |
 | `src/display.h/.cpp` | Alles, was gezeichnet wird |
 | `src/line_icons.h` | Liniensymbole und Generator für Bus-/Zug-Symbole |
+| `src/splash_icons.h` | Verkehrsmittel-Symbole für den Startbildschirm |
 | `src/buttons.h/.cpp` | Tastenauswertung (Entprellen, Kurz-/Lang-Druck; ein Druck zählt nur beim Wechsel losgelassen → gedrückt) |
 | `src/stats.h/.cpp` | API-Störungsstatistik, WLAN-Signalbewertung |
 | `src/time_utils.h/.cpp` | Laufzeit, Zeitformate |

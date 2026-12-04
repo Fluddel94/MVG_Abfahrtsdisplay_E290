@@ -172,6 +172,7 @@ folder, the Arduino IDE only compiles this folder.
 | `src/debug_log.h` | additional diagnostics in the serial monitor (`DEBUG_LOG` in `config.h`) |
 | `src/display.h/.cpp` | everything that is drawn |
 | `src/line_icons.h` | line symbols and generator for bus/train symbols |
+| `src/splash_icons.h` | transport symbols for the start screen |
 | `src/buttons.h/.cpp` | button handling (debouncing, short/long press; a press only counts on the change released → pressed) |
 | `src/stats.h/.cpp` | API disruption statistics, Wi-Fi signal rating |
 | `src/time_utils.h/.cpp` | uptime, time formats |

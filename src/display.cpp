@@ -18,6 +18,7 @@
 #include "FreeSansBold8pt8b.h"   // nur Stoerungszeile (eine Groesse kleiner)
 #include "text_utils.h"
 #include "line_icons.h"   // nach heltec-eink-modules (braucht BLACK/WHITE)
+#include "splash_icons.h" // ebenso
 #include "time_utils.h"
 #include "stats.h"
 #include "display.h"
@@ -67,8 +68,10 @@ static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
 
 // --- Startbildschirm ---
 #define SPLASH_TITLE    "MVG Abfahrtsdisplay"   // 7-Bit-Schrift: keine Umlaute
-#define SPLASH_SUBTITLE "Heltec Vision Master E290"
 #define SPLASH_BAR_HEIGHT 38   // schwarzer Titelbalken oben
+#define SPLASH_ICON_TOP 48     // Oberkante der Verkehrsmittel-Symbole
+#define SPLASH_ICON_GAP 8      // Abstand zwischen den Symbolen
+#define SPLASH_VERSION_Y 112   // Grundlinie der Versionszeile
 
 // --- Warndreieck (Stoerung, Ausfall) ---
 // Steht immer an derselben Stelle direkt links vom Trennstrich, das Ziel
@@ -495,8 +498,8 @@ void displayInit() {
   display.landscape();
 }
 
-// Startbildschirm: Projektname, Board, Firmware-Version (inkl. Zusatz einer
-// Erweiterung). Bleibt stehen, bis das .ino den ersten richtigen Bildschirm
+// Startbildschirm: Projektname, Verkehrsmittel-Symbole, Firmware-Version
+// (inkl. Zusatz einer Erweiterung). Bleibt stehen, bis das .ino den ersten richtigen Bildschirm
 // zeichnet (siehe SPLASH_DURATION_MS in config.h).
 void displayShowSplash(const char* firmwareVersion) {
   display.fastmodeOff();
@@ -510,11 +513,18 @@ void displayShowSplash(const char* firmwareVersion) {
   printCentered(SPLASH_TITLE, 27);
   display.setTextColor(BLACK);
 
-  display.setFont(&FreeSans9pt8b);
-  printCentered(SPLASH_SUBTITLE, 66);
+  // Verkehrsmittel-Symbole in einer Reihe, mittig
+  int rowWidth = SPLASH_ICON_GAP * (SPLASH_ICON_COUNT - 1);
+  for (uint8_t i = 0; i < SPLASH_ICON_COUNT; i++) rowWidth += SPLASH_ICONS[i].width;
+  int x = (display.width() - rowWidth) / 2;
+  for (uint8_t i = 0; i < SPLASH_ICON_COUNT; i++) {
+    display.drawXBitmap(x, SPLASH_ICON_TOP, SPLASH_ICONS[i].bits,
+                        SPLASH_ICONS[i].width, SPLASH_ICON_HEIGHT, BLACK);
+    x += SPLASH_ICONS[i].width + SPLASH_ICON_GAP;
+  }
 
   display.setFont(&FreeSansBold9pt8b);
-  printCentered("Version " + String(firmwareVersion), 96);
+  printCentered("Version " + String(firmwareVersion), SPLASH_VERSION_Y);
 
   display.update();
 }

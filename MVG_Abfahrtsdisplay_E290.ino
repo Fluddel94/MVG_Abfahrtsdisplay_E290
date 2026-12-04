@@ -1,5 +1,5 @@
 // Version: 2.6.3
-// Letzte Änderung: 11.11.2026 18:45
+// Letzte Änderung: 04.12.2026 18:10
 #define FW_VERSION "2.6.3"
 
 // ------------------------------------------------------------
@@ -39,6 +39,7 @@
 //   line_select    Linienauswahl (Linienliste einer Station fuers Portal)
 //   display        alles, was gezeichnet wird
 //   line_icons.h   Liniensymbole (S/U/Tram als Bitmap, Bus generiert)
+//   splash_icons.h Verkehrsmittel-Symbole fuer den Startbildschirm
 //   buttons        Tastenauswertung
 //   stats          API-Stoerungen, WLAN-Signalbewertung
 //   time_utils     Laufzeit, Zeitformate

@@ -342,6 +342,9 @@ Die Druckdateien gibt es auch auf MakerWorld:
   gekennzeichnet. Tram-, Nacht-Tram-, Bus- und Zug-Symbole sind eigene
   Pixelgrafiken. Die Liniensymbole können Marken der jeweiligen Inhaber
   (MVV, MVG, DB) sein.
+- **Verkehrsmittel-Symbole** auf dem Startbildschirm (`src/splash_icons.h`):
+  eigene Pixelgrafiken nach dem Vorbild der MVV-Symbole; können ebenfalls
+  Marken der jeweiligen Inhaber sein.
 - **Haltestellenliste** `haltestellen/`: Münchner Verkehrs- und
   Tarifverbund GmbH (MVV), CC BY 4.0, Details in
   [`haltestellen/README.md`](haltestellen/README.md).
