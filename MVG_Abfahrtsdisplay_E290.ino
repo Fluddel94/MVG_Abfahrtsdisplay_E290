@@ -1,5 +1,5 @@
 // Version: 2.7.0
-// Letzte Änderung: 05.12.2026 11:31
+// Letzte Änderung: 05.12.2026 11:54
 #define FW_VERSION "2.7.0"
 
 // ------------------------------------------------------------
@@ -185,6 +185,7 @@ void setup() {
   // Startbildschirms erkennt
   improvBegin(firmwareVersionText().c_str());
   portalBegin(firmwareVersionText().c_str());
+  portalFirmwareCheck();   // neue Firmware? Dann erst nach Bewaehrung bestaetigen
 
   extrasBegin();
   buttonsInit();
@@ -273,6 +274,11 @@ void setup() {
 // Loop
 // ------------------------------------------------------------
 void loop() {
+  // Neue Firmware als gut markieren, sobald sie sich bewaehrt hat (Rueckfall,
+  // siehe portal.h). Ohne diesen Aufruf kehrt der Bootloader beim naechsten
+  // Neustart zur vorherigen Firmware zurueck.
+  portalFirmwareConfirm(false);
+
   // Firmware-Upload im Portal: nur den Update-Screen zeigen, keine Abrufe
   // und Display-Updates. portalLoop() startet nach Erfolg neu; bei einem
   // Fehler wird die Anzeige danach neu aufgebaut.
