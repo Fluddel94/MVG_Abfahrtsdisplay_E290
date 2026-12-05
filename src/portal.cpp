@@ -5,7 +5,8 @@
 // "/suche?q=" Stationssuche (JSON), "/richtungen?id=&types=" Linien und Ziele
 // je Richtungskennung (JSON, Beispielziele bei der Richtungswahl), "/name?id=" Stationsname (JSON),
 // "/linien?id=&types=" Linien der Station
-// (Verkehrsmittel als TYPE_...-Bits) mit Beispielzielen (JSON), "/update" (POST) Firmware-Upload. Die aktuellen
+// (Verkehrsmittel als TYPE_...-Bits) mit Beispielzielen (JSON), "/update" (POST) Firmware-Upload,
+// "/schliessen" (POST) Portal vorzeitig schliessen. Die aktuellen
 // Werte bekommt die Seite als JSON-Objekt S, das Formular fuellt sich per
 // JavaScript.
 
@@ -50,6 +51,8 @@ static const char PAGE_HEAD[] = R"HTML(<!DOCTYPE html><html lang="de"><head><met
 body{font-family:system-ui,sans-serif;margin:0;background:#f2f2f2;color:#111}
 main{max-width:560px;margin:auto;padding:12px 12px 80px}
 h1{font-size:1.4em;margin:8px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top button{font-size:.88em;padding:5px 10px;background:#fff;color:#555;border-color:#bbb}
 section{background:#fff;border-radius:8px;padding:12px;margin:12px 0}
 h2{font-size:1.1em;margin:0 0 4px;display:flex;align-items:center;gap:8px}
 h3{font-size:1em;margin:2px 0 6px}h3 small{font-weight:normal;color:#666}
@@ -112,7 +115,7 @@ input[type=number]{width:5em;box-sizing:border-box;padding:8px;font-size:1em;bor
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #999;border-top-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes r{to{transform:rotate(360deg)}}
 </style></head><body><main>
-<h1>Abfahrtsdisplay</h1>
+<div class="top"><h1>Abfahrtsdisplay</h1><button type="button" id="cls" onclick="closeP()">&#10005; Portal schlie&szlig;en</button></div>
 <p class="hint">Hilfe zu allen Einstellungen: <a id="help" href="#" target="_blank">Anleitung (README)</a></p>
 <form id="f" method="post" action="/speichern" onsubmit="return check()" novalidate>
 <section><h2><span class="no" id="no1">1</span><span>Station 1<span id="hn1"></span></span></h2><div id="st1"></div></section>
@@ -154,7 +157,7 @@ input[type=number]{width:5em;box-sizing:border-box;padding:8px;font-size:1em;bor
 <p>Firmware <span id="version"></span> &middot; IP <span id="ip"></span></p>
 <p id="closes" class="hint"></p>
 <div class="cb"><input type="checkbox" id="wr" name="wr" value="1" form="f"><label for="wr">W&ouml;chentlicher Neustart</label></div>
-<p class="hint">Einmal pro Woche in der Nacht auf Sonntag um 4 Uhr, gegen Speicherprobleme im Dauerbetrieb. Das Display ist dabei etwa eine Minute nicht zu sehen. Speichern mit &bdquo;Speichern&ldquo; unten.</p>
+<p class="hint">Einmal pro Woche in der Nacht auf Sonntag um 4 Uhr, gegen Speicherprobleme im Dauerbetrieb. Das Display ist dabei etwa eine Minute nicht zu sehen.</p>
 <p><b>Firmware aktualisieren</b><br><span class="hint">Die Einstellungen bleiben erhalten. Startet die neue Firmware nicht richtig, kehrt das Display von selbst zur bisherigen zur&uuml;ck.</span></p>
 <div id="ou"><p><button type="button" id="ouBtn" onclick="ouCheck()">Nach Updates suchen</button></p><p id="ouMsg"></p></div>
 <details id="fwd"><summary>Firmware-Datei hochladen</summary><p class="hint">Datei (.bin) z.B. aus einem Release auf GitHub oder selbst kompiliert.</p>
@@ -172,6 +175,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 const TY=['sbahn','ubahn','tram','bus','bahn'],TN=['S-Bahn','U-Bahn','Tram','Bus','Regionalzug'],TK='SUTBZ';
 const TC={SBAHN:'S',UBAHN:'U',TRAM:'T',BUS:'B',REGIONAL_BUS:'R',BAHN:'Z'},TB={S:0,U:1,T:2,B:3,R:3,Z:4};
 const GN={S:'S-Bahn',U:'U-Bahn',T:'Tram',B:'Bus',R:'Regionalbus',Z:'Regionalzug'},DN={B:'beide',H:'nur H',R:'nur R'};
+let fwRun=false;   // Firmware-Upload oder Update per Knopf laeuft (dann nicht schliessen)
 const MAX=16,NO='keine Fahrt in den nächsten 12 h';
 const sel=[0,new Map(),new Map()],lst=[0,0,0],lt=[0,0,0],sid=['','',''],nmv=['','',''],EX=[0,{},{}],K={L:0,M:0},AV=[0,null,null],PM=['','',''];
 let dirty=false;
@@ -348,9 +352,9 @@ function upload(){
  const x=new XMLHttpRequest();x.open('POST','/update');
  x.upload.onprogress=e=>{if(e.lengthComputable)$('fwBar').value=e.loaded*100/e.total;};
  x.onload=()=>{if(x.status==200){$('fwBar').value=100;$('fwMsg').textContent='Erfolgreich. Das Display startet neu, die Einstellungen bleiben erhalten. Diese Seite ist danach wieder über „Einstellungen/Info“ (mittlere Taste 3 s) erreichbar.';}
-  else{$('fwMsg').textContent='Fehler: '+x.responseText+' Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;}};
- x.onerror=()=>{$('fwMsg').textContent='Verbindung abgebrochen. Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;};
- $('fwBtn').disabled=true;$('fwBar').style.display='';$('fwBar').value=0;$('fwMsg').textContent='Lade hoch ...';x.send(fd);}
+  else{$('fwMsg').textContent='Fehler: '+x.responseText+' Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;fwRun=false;}};
+ x.onerror=()=>{$('fwMsg').textContent='Verbindung abgebrochen. Die bisherige Firmware läuft weiter.';$('fwBtn').disabled=false;fwRun=false;};
+ $('fwBtn').disabled=true;fwRun=true;$('fwBar').style.display='';$('fwBar').value=0;$('fwMsg').textContent='Lade hoch ...';x.send(fd);}
 // Update per Knopf: GitHub fragen (das Display fragt, nicht der Browser)
 function ouBusy(b){$('ouBtn').disabled=b;$('fwBtn').disabled=b;}
 function ouCheck(){const M=$('ouMsg');ouBusy(true);M.textContent='Frage GitHub nach der neuesten Version …';
@@ -364,7 +368,7 @@ function ouCheck(){const M=$('ouMsg');ouBusy(true);M.textContent='Frage GitHub n
 function ouInstall(v){if(!confirm('Version '+v+' installieren? Das Display lädt sie aus dem Internet und startet danach neu.'))return;
  const M=$('ouMsg');ouBusy(true);
  fetch('/update/installieren',{method:'POST',body:new URLSearchParams({v:v})}).then(r=>r.text().then(t=>{if(!r.ok)throw t;
-  M.textContent='Lade Version '+v+' …';$('fwBar').style.display='';$('fwBar').value=0;ouPoll(v,0);}))
+  M.textContent='Lade Version '+v+' …';fwRun=true;$('fwBar').style.display='';$('fwBar').value=0;ouPoll(v,0);}))
  .catch(t=>{M.textContent='Fehler: '+(typeof t=='string'&&t?t:'keine Verbindung zum Display.');ouBusy(false);});}
 function ouDone(){$('fwBar').value=100;$('ouMsg').textContent='Installiert. Das Display startet neu, die Einstellungen bleiben erhalten. Diese Seite ist danach wieder über „Einstellungen/Info“ (mittlere Taste 3 s) erreichbar.';}
 function ouPoll(v,miss){const M=$('ouMsg');
@@ -372,8 +376,16 @@ function ouPoll(v,miss){const M=$('ouMsg');
   if(j.t>0){$('fwBar').value=j.b*100/j.t;M.textContent='Lade Version '+v+' … '+Math.round(j.b/1024)+' von '+Math.round(j.t/1024)+' KB';}
   if(j.s=='running'){setTimeout(()=>ouPoll(v,0),1000);return;}
   if(j.s=='done'){ouDone();return;}
-  M.textContent='Fehler: '+(j.e||'unbekannt')+' Die bisherige Firmware läuft weiter.';$('fwBar').style.display='none';ouBusy(false);})
+  M.textContent='Fehler: '+(j.e||'unbekannt')+' Die bisherige Firmware läuft weiter.';$('fwBar').style.display='none';ouBusy(false);fwRun=false;})
  .catch(()=>{if(miss<5)setTimeout(()=>ouPoll(v,miss+1),2000);else if($('fwBar').value>=99)ouDone();else M.textContent='Keine Verbindung zum Display. Läuft das Update noch, startet es danach von selbst neu.';});}
+// Portal schliessen (wie nach Ablauf der Zeit)
+function closeP(){
+ if(fwRun){alert('Während eines Firmware-Updates kann das Portal nicht geschlossen werden.');return;}
+ if(dirty&&!confirm('Es gibt ungespeicherte Änderungen. Trotzdem schließen? Die Änderungen gehen verloren.'))return;
+ fetch('/schliessen',{method:'POST'}).then(r=>r.text().then(t=>{
+  if(!r.ok){const p=new DOMParser().parseFromString(t,'text/html').querySelector('p');alert((p&&p.textContent)||'Schließen nicht möglich.');return;}
+  dirty=false;document.open();document.write(t);document.close();}))
+ .catch(()=>{alert('Keine Verbindung zum Display – bitte erneut versuchen.');});}
 block(1);block(2);
 $('help').href=S.help;$('id1').value=sid[1]=S.station;$('id2').value=sid[2]=S.station2;
 $('d1').value=S.d1;$('d2').value=S.dir2;
@@ -396,6 +408,7 @@ upd();
 $('f').addEventListener('change',e=>{if(!/^q\d/.test(e.target.id))setDirty();});$('f').addEventListener('input',e=>{if(!/^q\d/.test(e.target.id))setDirty();});
 $('wifi').textContent=S.wifi;$('rssi').textContent=S.rssi;$('version').textContent=S.version;$('ip').textContent=S.ip;
 if(S.ou===false){$('ou').style.display='none';$('fwd').open=true;}
+if(!S.station)$('cls').style.display='none';   // Ersteinrichtung: Portal bleibt offen
 $('closes').textContent=S.closes?'Diese Seite ist bis '+S.closes+' Uhr erreichbar (erneut öffnen: mittlere Taste 3 s halten).':'';
 </script></body></html>)HTML";
 
@@ -408,6 +421,8 @@ static volatile unsigned long openStart = 0;
 static String firmwareVersionCopy;
 
 // Vom Portal-Task an portalLoop() uebergeben
+static volatile bool closeRequested = false;   // Knopf "Portal schliessen"
+static volatile bool closedByUser = false;     // fuer portalClosedByUser()
 static volatile bool pendingSave = false;
 static volatile bool pendingReset = false;
 static DeviceSettings pendingSettings;
@@ -1019,6 +1034,34 @@ static void handleUpdateStatus() {
   server->send(200, "application/json; charset=utf-8", json);
 }
 
+// Knopf "Portal schliessen": Portal vorzeitig beenden (wie nach PORTAL_DURATION_MS).
+// Nicht waehrend eines Firmware-Updates und nicht bei der Ersteinrichtung.
+static void handleClose() {
+  if (updateRunning) {
+    sendMessage(409, "W&auml;hrend eines Firmware-Updates kann das Portal nicht geschlossen werden.");
+    return;
+  }
+  bool hasStation;
+  {
+    SettingsLock lock;
+    hasStation = settingsHasStation();
+  }
+  if (!hasStation) {
+    sendMessage(409, "Bei der Ersteinrichtung bleibt das Portal offen.");
+    return;
+  }
+  server->send(200, "text/html; charset=utf-8",
+               F("<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\">"
+                 "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+                 "<title>Abfahrtsdisplay</title></head>"
+                 "<body style=\"font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:12px\">"
+                 "<h1>Abfahrtsdisplay</h1><p><b>Portal geschlossen.</b></p>"
+                 "<p>Erneut &ouml;ffnen: am Display die mittlere Taste 3&nbsp;s halten.</p>"
+                 "</body></html>"));
+  closeRequested = true;
+  Serial.println("Portal: Schliessen per Knopf");
+}
+
 // ------------------------------------------------------------
 // Task
 // ------------------------------------------------------------
@@ -1026,11 +1069,18 @@ static void portalTask(void* param) {
   (void)param;
   while (millis() - openStart < PORTAL_DURATION_MS) {
     server->handleClient();
+    if (closeRequested) {
+      // Antwortseite noch ausliefern lassen
+      vTaskDelay(pdMS_TO_TICKS(300));
+      closedByUser = true;
+      break;
+    }
     vTaskDelay(pdMS_TO_TICKS(5));
   }
   server->stop();
   delete server;
   server = nullptr;
+  closeRequested = false;
   running = false;
   Serial.println("Portal geschlossen");
   vTaskDelete(nullptr);
@@ -1046,6 +1096,7 @@ void portalBegin(const char* firmwareVersion) {
 void portalOpen() {
   openStart = millis();
   if (running) return;
+  closedByUser = false;
 
   server = new WebServer(80);
   server->on("/", HTTP_GET, handleRoot);
@@ -1059,6 +1110,7 @@ void portalOpen() {
   server->on("/update/pruefen", HTTP_GET, handleUpdateCheck);
   server->on("/update/installieren", HTTP_POST, handleUpdateInstall);
   server->on("/update/status", HTTP_GET, handleUpdateStatus);
+  server->on("/schliessen", HTTP_POST, handleClose);
   server->onNotFound([]() {
     server->sendHeader("Location", "/");
     server->send(302, "text/plain", "");
@@ -1093,6 +1145,12 @@ String portalClosingTime() {
 
 bool portalUpdateRunning() {
   return updateRunning;
+}
+
+bool portalClosedByUser() {
+  if (!closedByUser) return false;
+  closedByUser = false;
+  return true;
 }
 
 // ------------------------------------------------------------

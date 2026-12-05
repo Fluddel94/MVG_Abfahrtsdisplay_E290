@@ -375,7 +375,9 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   (Stationsname), `/richtungen?id=&types=` (Linien und Ziele je Kennung,
   höchstens 30 Einträge – Beispielziele bei der Richtungsanzeige),
   `/linien?id=&types=` (Linienliste, dauert einige Sekunden), `/speichern`
-  (die Seite sendet per `fetch` und bleibt offen), `/update`. `types` =
+  (die Seite sendet per `fetch` und bleibt offen), `/update`, `/schliessen`
+  (Knopf *Portal schließen*: Portal-Task endet wie nach `PORTAL_DURATION_MS`,
+  abgelehnt während eines Updates und ohne Station). `types` =
   Verkehrsmittel als Bits wie `types2`; die Stationssuche liefert sie je
   Treffer als `b` (gestrichelte Verkehrsmittel im Portal).
   Die Seite ist ein Raw-String in `portal.cpp` (Umlaute im HTML als

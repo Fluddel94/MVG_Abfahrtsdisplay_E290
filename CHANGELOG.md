@@ -41,6 +41,13 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   `portalFirmwareConfirm()`; neue Andockstelle `extrasOnlineUpdate()`
   (Standard an, eigene Varianten schalten den Knopf damit ab).
   Firmware rund 83 KB größer (Zertifikatsbündel).
+- **Portal schließen:** Knopf *Portal schließen* oben rechts im Portal beendet es
+  sofort statt erst nach 30 Minuten. Bei ungespeicherten Änderungen fragt
+  das Portal vorher nach; während eines Firmware-Updates und bei der
+  Ersteinrichtung geht es nicht. Steht gerade „Einstellungen/Info“ auf
+  dem Display, kehrt es zur Abfahrtsanzeige zurück.
+- Technik: Portal-Adresse `/schliessen` (POST), `portalClosedByUser()`
+  (einmalig true) beendet im .ino die Info-Anzeige.
 
 ### Geändert
 - **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der

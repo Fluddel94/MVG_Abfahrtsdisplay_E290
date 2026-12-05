@@ -146,7 +146,8 @@ computer or phone on the same Wi-Fi. Changes apply as soon as you save.
 
 **How to open it:** hold the middle button for three seconds. The display
 then shows a QR code and the address (e.g. `192.168.178.42`) – scan the QR
-code with your phone or type the address into your browser. The portal stays open for 30 minutes. During first setup,
+code with your phone or type the address into your browser. The portal stays open for 30 minutes; *Portal schließen* (close portal) at the top right ends it
+earlier (unsaved changes are lost, the portal asks first). During first setup,
 *Visit device* in the web installer takes you there directly.
 
 Each stop is set up in four steps; below every setting the portal shows
@@ -228,7 +229,7 @@ Also:
 
 The portal has no password of its own. While it is open, anyone on your
 Wi-Fi can change the settings – that is why it closes by itself after
-30 minutes.
+30 minutes. When you are done, close it right away with *Portal schließen*.
 
 ## Update
 

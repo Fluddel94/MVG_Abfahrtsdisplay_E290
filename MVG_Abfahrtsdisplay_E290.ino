@@ -1,5 +1,5 @@
 // Version: 2.6.3
-// Letzte Änderung: 04.12.2026 18:40
+// Letzte Änderung: 05.12.2026 11:00
 #define FW_VERSION "2.6.3"
 
 // ------------------------------------------------------------
@@ -507,10 +507,14 @@ bool handleKeysAndScreens() {
   handleQrButton(triggerMiddleAction, triggerLogAction);
   handleBootButton(triggerLeftAction);
 
+  // Portal per Knopf geschlossen: Info-Anzeige ("Portal offen bis") beenden
+  bool portalClosed = portalClosedByUser();
+
   // Differenzform (millis() - start >= dauer) ist ueberlaufsicher
   if (logModeActive) {
-    if (millis() - logModeStart < LOG_DISPLAY_DURATION_MS) return false;
-    Serial.println("Info-Anzeige beendet (Timeout)");
+    if (!portalClosed && millis() - logModeStart < LOG_DISPLAY_DURATION_MS) return false;
+    Serial.println(portalClosed ? "Info-Anzeige beendet (Portal geschlossen)"
+                                : "Info-Anzeige beendet (Timeout)");
     logModeActive = false;
     returnToDepartures();
   }

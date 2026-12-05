@@ -142,7 +142,9 @@ nach dem Speichern.
 **So öffnest du es:** die mittlere Taste drei Sekunden halten. Das Display zeigt
 dann einen QR-Code und die Adresse (z.B. `192.168.178.42`) – QR-Code mit dem
 Handy scannen oder die Adresse im Browser eintippen.
-Das Portal bleibt 30 Minuten offen. Bei der ersten Einrichtung führt
+Das Portal bleibt 30 Minuten offen; mit *Portal schließen* oben rechts beendest du
+es schon vorher (ungespeicherte Änderungen gehen dabei verloren, das Portal
+fragt nach). Bei der ersten Einrichtung führt
 *Visit device* im Web-Installer direkt hin.
 
 Jede Station stellst du in vier Schritten ein; unter jeder Einstellung
@@ -222,7 +224,7 @@ Außerdem:
 
 Das Portal hat kein eigenes Passwort. Während es offen ist, kann jeder in
 deinem WLAN die Einstellungen ändern – deshalb schließt es sich nach
-30 Minuten von selbst.
+30 Minuten von selbst. Bist du fertig, schließ es gleich mit *Portal schließen*.
 
 ## Update
 

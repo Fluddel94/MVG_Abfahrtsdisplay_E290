@@ -370,7 +370,9 @@ folder, the Arduino IDE only compiles this folder.
   `/richtungen?id=&types=` (lines and destinations per code, at most 30
   entries – example destinations for the direction display),
   `/linien?id=&types=` (line list, takes a few seconds), `/speichern` (the
-  page sends via `fetch` and stays open), `/update`. `types` = modes of
+  page sends via `fetch` and stays open), `/update`, `/schliessen` (button
+  *Portal schließen*: the portal task ends as after `PORTAL_DURATION_MS`, refused
+  during an update and without a stop). `types` = modes of
   transport as bits like `types2`; the stop search returns them per hit as
   `b` (dashed modes of transport in the portal). The page
   is a raw string in `portal.cpp` (umlauts as entities in the HTML, as

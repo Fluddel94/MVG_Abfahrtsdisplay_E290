@@ -5,7 +5,7 @@
 //
 // Das Portal ist nur auf Abruf offen (Einstellungen/Info, Ersteinrichtung, nach
 // "WLAN verbinden" im Web-Installer) und schliesst sich nach
-// PORTAL_DURATION_MS von selbst. Es laeuft in einem eigenen Task, damit die
+// PORTAL_DURATION_MS von selbst (vorher per Knopf "Portal schliessen" auf der Seite). Es laeuft in einem eigenen Task, damit die
 // Seite auch waehrend Display-Updates sofort reagiert. Gespeicherte
 // Einstellungen uebernimmt portalLoop() im loop-Kontext.
 #pragma once
@@ -29,6 +29,10 @@ String portalClosingTime();
 // true, solange ein Firmware-Upload oder ein Update per Knopf laeuft bzw.
 // nach Erfolg bis zum Neustart. Dann nichts anderes zeichnen.
 bool portalUpdateRunning();
+
+// true (einmalig), wenn das Portal per Knopf "Portal schliessen" beendet wurde -
+// dann die Einstellungen/Info-Anzeige beenden (sie zeigt "Portal offen bis").
+bool portalClosedByUser();
 
 // Rueckfall: Eine neue Firmware (Upload oder Update-Knopf) gilt erst als gut,
 // wenn sie FIRMWARE_CONFIRM_WIFI_MS mit WLAN laeuft (oder
