@@ -6,23 +6,9 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ## [Unveröffentlicht]
 
+## [2.7.0] – 05.12.2026
+
 ### Neu
-- **Wöchentlicher Neustart:** Das Display startet einmal pro Woche in der
-  Nacht auf Sonntag um 4 Uhr neu (gegen Speicherprobleme im Dauerbetrieb).
-  Abschaltbar im Portal unter „Gerät“, ab Werk an. Kein Neustart bei
-  offenem Portal oder ohne gestellte Uhr.
-- Technik: `weeklyRestart`, NVS `wkRestart`, JSON/Formular `wr`;
-  `WEEKLY_RESTART`, `WEEKLY_RESTART_WDAY` (0 = Sonntag),
-  `WEEKLY_RESTART_HOUR` (4) und `WEEKLY_RESTART_MIN_UPTIME_MS` (1 h) in
-  `config.h`; `checkWeeklyRestart()` im .ino nutzt `restartCleanly()`.
-- **Anzeigename je Station:** Im Portal kann jede Station unter „Station“
-  einen eigenen Namen bekommen (optional, bis 40 Zeichen), der oben im
-  Display statt des Namens von der MVG steht. Leer = Name von der MVG.
-  Bei einem Wechsel der Station wird das Feld geleert.
-- Technik: `disp1`/`disp2` (UTF-8, NVS `disp1`/`disp2`, JSON `disp1`/`disp2`,
-  Formular `dn1`/`dn2`, fehlt = unverändert), `DISPLAY_NAME_MAX` (80 Bytes)
-  in `config.h`; `fetchStationNames()` setzt den Anzeigenamen vor den
-  Namen von der MVG.
 - **Update per Knopfdruck:** Im Portal unter „Gerät“ → „Firmware
   aktualisieren“ fragt *Nach Updates suchen* GitHub nach der neuesten
   Version und bietet sie mit Link zu den Neuerungen an; *Installieren* lädt
@@ -32,31 +18,39 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 - **Rückfall auf die bisherige Firmware:** Eine neue Firmware (Knopf oder
   Datei) gilt erst als gut, wenn sie 30 s mit WLAN läuft (10 Min. ohne).
   Stürzt sie vorher ab, startet das Display wieder mit der vorherigen.
-- Technik: neue Dateien `src/online_update.h/.cpp` (Version aus der
-  Weiterleitung von `…/releases/latest`, Vergleich nach Semantic
-  Versioning), Portal-Adressen `/update/pruefen`, `/update/installieren`,
-  `/update/status`, Download-Task in `portal.cpp`; `UPDATE_REPOSITORY`,
-  `FIRMWARE_CONFIRM_WIFI_MS`, `FIRMWARE_CONFIRM_MAX_MS` in `config.h`;
-  `verifyRollbackLater()`, `portalFirmwareCheck()`,
-  `portalFirmwareConfirm()`; neue Andockstelle `extrasOnlineUpdate()`
-  (Standard an, eigene Varianten schalten den Knopf damit ab).
-  Firmware rund 83 KB größer (Zertifikatsbündel).
-- **Portal schließen:** Knopf *Portal schließen* oben rechts im Portal beendet es
-  sofort statt erst nach 30 Minuten. Bei ungespeicherten Änderungen fragt
-  das Portal vorher nach; während eines Firmware-Updates und bei der
-  Ersteinrichtung geht es nicht. Steht gerade „Einstellungen/Info“ auf
-  dem Display, kehrt es zur Abfahrtsanzeige zurück.
-- Technik: Portal-Adresse `/schliessen` (POST), `portalClosedByUser()`
-  (einmalig true) beendet im .ino die Info-Anzeige.
+- **Anzeigename je Station:** Im Portal kann jede Station unter „Station“
+  einen eigenen Namen bekommen (optional, bis 40 Zeichen, aufklappbar),
+  der oben im Display statt des Namens von der MVG steht. Leer = Name von
+  der MVG. Bei einem Wechsel der Station wird das Feld geleert.
+- **Wöchentlicher Neustart:** Das Display startet einmal pro Woche in der
+  Nacht auf Sonntag um 4 Uhr neu (gegen Speicherprobleme im Dauerbetrieb).
+  Abschaltbar im Portal unter „Gerät“, ab Werk an. Kein Neustart bei
+  offenem Portal oder ohne gestellte Uhr.
+- **Portal schließen:** Knopf *Portal schließen* oben rechts beendet das
+  Portal sofort statt erst nach 30 Minuten. Bei ungespeicherten Änderungen
+  fragt das Portal vorher nach; während eines Firmware-Updates und bei der
+  Ersteinrichtung geht es nicht. Steht gerade „Einstellungen/Info“ auf dem
+  Display, kehrt es zur Abfahrtsanzeige zurück.
 
 ### Geändert
 - **Startbildschirm:** Unter dem Titelbalken stehen jetzt die Symbole der
   Verkehrsmittel (S-Bahn, U-Bahn, Bus, Tram, Regionalzug) statt des
-  Boardnamens. Technik: neue Datei `src/splash_icons.h` (XBM, 32 px hoch,
-  eigene Nachzeichnung nach den MVV-Symbolen).
+  Boardnamens.
+- Die Firmware ist rund 83 KB größer (Zertifikate für die sichere
+  Verbindung zu GitHub).
 - Doku: README (deutsch und englisch) zeigt links oben ein Foto des
   Gehäuses Slim statt des Marienplatz-Bildes und verlinkt das Gehäuse
   Slim zusätzlich auf MakerWorld.
+- Technik: neue Dateien `src/online_update.h/.cpp` (Version aus der
+  Weiterleitung von `…/releases/latest`, Vergleich nach Semantic
+  Versioning) und `src/splash_icons.h` (Verkehrsmittel-Symbole als XBM,
+  eigene Nachzeichnung nach den MVV-Symbolen); neue Portal-Adressen
+  `/update/pruefen`, `/update/installieren`, `/update/status` und
+  `/schliessen`; neue Einstellungen im Gerätespeicher `disp1`/`disp2`
+  (Anzeigename) und `wkRestart`; neue Werte in `config.h`
+  (`UPDATE_REPOSITORY`, `FIRMWARE_CONFIRM_*`, `WEEKLY_RESTART*`,
+  `DISPLAY_NAME_MAX`); neue Andockstelle `extrasOnlineUpdate()` (Standard
+  an, eigene Varianten schalten den Update-Knopf damit ab).
 
 ## [2.6.3] – 10.11.2026
 
