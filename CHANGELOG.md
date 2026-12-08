@@ -6,6 +6,12 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Startbildschirm:** Die Verkehrsmittel-Symbole (S-Bahn, U-Bahn, Bus,
+  Tram, Regionalzug) sind jetzt direkt aus den MVV-Vorlagen auf 32×32
+  Pixel verkleinert statt nachgezeichnet. Die Tram ist dadurch quadratisch
+  wie in der Vorlage.
+
 ## [2.7.0] – 05.12.2026
 
 ### Neu
