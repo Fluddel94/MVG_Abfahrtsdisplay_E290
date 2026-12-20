@@ -183,7 +183,7 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
 | `src/extras.h/.cpp` | Andockstellen für eigene Zusatzfunktionen – in dieser Version leer, ohne Funktion (siehe [Technische Hinweise](#technische-hinweise-für-änderungen-am-code)) |
 | `src/FreeSans9pt8b.h`, `src/FreeSansBold9pt8b.h` | Display-Schriften mit Umlauten |
 | `src/FreeSansBold8pt8b.h` | fette Schrift eine Größe kleiner, nur für die Störungszeile |
-| `src/FreeSans8pt8b.h` | reguläre Schrift 8 pt, derzeit ungenutzt (Reserve) |
+| `src/FreeSans8pt8b.h` | reguläre Schrift 8 pt für die Verspätung |
 | `docs/` | Web-Installer (GitHub Pages): Seite, `manifest.json`, Firmware in `docs/firmware/` |
 | `werkzeuge/` | Skript, das die exportierte Firmware für den Web-Installer bereitstellt |
 | `haltestellen/` | Haltestellenliste des MVV mit globalen IDs (eigene Lizenz, siehe dort) |
@@ -198,8 +198,12 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   Fahrtende) lösen ein Warndreieck aus, `INFO` (z.B. Tarifhinweise) wird
   bewusst ignoriert. Neue fahrtrelevante Meldungstypen in `mvg_api.cpp`
   ergänzen. Das Dreieck (Störung und Ausfall) zeichnet `drawContent()` in
-  `display.cpp` an fester Stelle links vom Trennstrich (`WARNING_ICON_X`),
-  nur bei `showIncidents`; das Ziel endet dann bei `WARNING_DEST_END`.
+  `display.cpp` nur bei `showIncidents`: in der Uhrzeit-Anzeige vor der
+  Uhrzeit-Spalte (`WARNING_ICON_X`, das Ziel endet dann bei
+  `WARNING_DEST_END`; beide rücken mit der Spalte, die so weit rechts
+  steht, dass der breiteste Zeitblock bei `TIME_RIGHT` endet), in der
+  Minuten-Anzeige rechts neben den Minuten
+  (`MINUTES_ICON_X`, der Platz bleibt immer frei).
 - **Störungszeile:** `parseDepartures()` merkt sich je Abfahrt den Text der
   ersten `INCIDENT`-Meldung (`Departure.incident`, Latin-1, höchstens
   `INCIDENT_TEXT_MAX` Zeichen); zusammengefasste Fahrten und Ersatzzüge
@@ -242,7 +246,8 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   (`viewDirection()`, `headerDirection()` für „→ Zentrum/Auswärts/H/R“).
 - **Minuten-Anzeige:** `Departure.planned` (geplante Abfahrt, Unix-Zeit)
   plus Verspätung, gerechnet als Differenz der Minuten wie die Uhr im Kopf
-  (14:07 → 14:09 = „2 min“); ab 60 Minuten Uhrzeit.
+  (14:07 → 14:09 = „2 min“), ab 100 Minuten „99+ min“. Rechtsbündig bis
+  `MINUTES_RIGHT`; die Ziele enden vor dem breitesten Minutentext.
 - **Störungen überbrücken:** Misslingt ein Abruf, bleibt die Anzeige
   stehen (Uhrzeit wird zur vollen Minute aktualisiert) und es wird alle
   `ERROR_RETRY_INTERVAL_MS` (10 s) erneut versucht, ohne zu blockieren.

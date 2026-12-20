@@ -326,8 +326,7 @@ the same Wi-Fi.
   train is selected – MVG only provides the train number, not the line.
 - Page 2 (departures 5–8) is available for stop 1; stop 2 shows four
   departures.
-- In minutes mode, departures 60 minutes or more ahead show the clock
-  time.
+- Minutes mode shows at most "99+ min".
 - Departures on time look the same as departures without live data.
 - Replacement buses (SEV) appear with the mode of transport they replace –
   the replacement bus for the S2 also shows when only "S-Bahn" is enabled.

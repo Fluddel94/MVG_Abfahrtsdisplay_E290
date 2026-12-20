@@ -183,7 +183,7 @@ folder, the Arduino IDE only compiles this folder.
 | `src/extras.h/.cpp` | hooks for your own add-ons – empty in this version, no function (see [Technical notes](#technical-notes-for-code-changes)) |
 | `src/FreeSans9pt8b.h`, `src/FreeSansBold9pt8b.h` | display fonts with umlauts |
 | `src/FreeSansBold8pt8b.h` | bold font one size smaller, only for the disruption row |
-| `src/FreeSans8pt8b.h` | regular 8 pt font, currently unused (spare) |
+| `src/FreeSans8pt8b.h` | regular 8 pt font for the delay |
 | `docs/` | web installer (GitHub Pages): page, `manifest.json`, firmware in `docs/firmware/` |
 | `werkzeuge/` | script that prepares the exported firmware for the web installer |
 | `haltestellen/` | MVV stop list with global IDs (own license, see there) |
@@ -197,9 +197,13 @@ folder, the Arduino IDE only compiles this folder.
   `INCIDENT` (disruption) and `EARLY_TERMINATION` (trip ends early) trigger
   a warning triangle, `INFO` (e.g. fare notes) is deliberately ignored. Add
   new trip-relevant message types in `mvg_api.cpp`. `drawContent()` in
-  `display.cpp` draws the triangle (disruption and cancellation) at a fixed
-  position left of the separator (`WARNING_ICON_X`), only with
-  `showIncidents`; the destination then ends at `WARNING_DEST_END`.
+  `display.cpp` draws the triangle (disruption and cancellation) only with
+  `showIncidents`: in clock mode before the time column (`WARNING_ICON_X`,
+  the destination then ends at `WARNING_DEST_END`; both move with the
+  column, which sits so far right that the widest time block ends at
+  `TIME_RIGHT`), in
+  minutes mode right of the minutes (`MINUTES_ICON_X`, the space always
+  stays free).
 - **Disruption row:** `parseDepartures()` keeps the text of the first
   `INCIDENT` message per departure (`Departure.incident`, Latin-1, at most
   `INCIDENT_TEXT_MAX` characters); merged trips and replacement trains
@@ -241,8 +245,9 @@ folder, the Arduino IDE only compiles this folder.
   "→ Zentrum/Auswärts/H/R").
 - **Minutes view:** `Departure.planned` (planned departure, Unix time) plus
   delay, computed as the difference in minutes like the clock in the
-  header (14:07 → 14:09 = "2 min"); 60 minutes or more shows the clock
-  time.
+  header (14:07 → 14:09 = "2 min"), 100 minutes or more as "99+ min".
+  Right-aligned up to `MINUTES_RIGHT`; destinations end before the widest
+  minutes text.
 - **Bridging disruptions:** if a request fails, the display keeps showing
   the departures (the time is updated on the full minute) and retries
   every `ERROR_RETRY_INTERVAL_MS` (10 s) without blocking. Only when the

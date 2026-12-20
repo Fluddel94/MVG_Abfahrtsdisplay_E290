@@ -16,6 +16,7 @@
 #include "FreeSansBold9pt8b.h"
 #include "FreeSans9pt8b.h"
 #include "FreeSansBold8pt8b.h"   // nur Stoerungszeile (eine Groesse kleiner)
+#include "FreeSans8pt8b.h"       // Verspaetung (eine Groesse kleiner)
 #include "text_utils.h"
 #include "line_icons.h"   // nach heltec-eink-modules (braucht BLACK/WHITE)
 #include "splash_icons.h" // ebenso
@@ -27,18 +28,19 @@
 #define COL_ICON   3
 #define ICON_Y_OFFSET 3
 #define COL_DEST   48
-#define COL_PIPE2  199
-#define COL_TIME   212
+#define COL_TIME   212              // Uhrzeit-Spalte, wenn eine Zeile " +99" zeigt
+#define DEST_END   (COL_TIME - 6)   // Ziel endet davor (plus DEST_MARGIN)
+#define TIME_RIGHT 293              // Uhrzeit-Anzeige: breitester Zeitblock endet hier
 #define DEST_MARGIN 5
 
-// Rechts von COL_TIME muessen Uhrzeit ("88:88", 45 px) plus Leerzeichen und
-// eine zweistellige Verspaetung in Fettschrift (" +99", 36 px) passen.
-// Groessere Werte werden auf DELAY_MAX_ABS begrenzt (sonst Zeilenumbruch).
-#define TIME_TEXT_WIDTH   45
-#define DELAY_TEXT_WIDTH  36
+// Rechts von COL_TIME muessen Uhrzeit (fett "88:88", 44 px) plus Leerzeichen
+// (5 px) und eine zweistellige Verspaetung in 8 pt ("+99")
+// passen. Groessere Werte werden auf DELAY_MAX_ABS begrenzt.
+#define TIME_TEXT_WIDTH   44
+#define DELAY_TEXT_WIDTH  32
 #define DELAY_MAX_ABS     99
 #define DISPLAY_WIDTH_PX  296   // Vision Master E290 quer
-static_assert(COL_TIME + TIME_TEXT_WIDTH + DELAY_TEXT_WIDTH <= DISPLAY_WIDTH_PX - 2,
+static_assert(COL_TIME + TIME_TEXT_WIDTH + DELAY_TEXT_WIDTH <= TIME_RIGHT + 1,
               "Verspaetung passt nicht mehr rechts neben die Uhrzeit");
 
 // Das Ziel beginnt immer bei COL_DEST, egal wie breit das Liniensymbol ist.
@@ -60,7 +62,12 @@ static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
 #define QR_MARGIN 5
 
 // --- Header ---
-#define HEADER_CLOCK_GAP 6          // Mindestabstand Header-Text -> Uhr-Box
+// Uhr weiss auf schwarzer Flaeche oben rechts, linke Kante schraeg (unten
+// CLOCK_SLANT px weiter links als oben). Die Flaeche reicht vom oberen Rand
+// bis 1 px ueber die Trennlinie.
+#define CLOCK_SLANT 12              // Versatz der schraegen Kante oben -> unten
+#define CLOCK_PAD 14                // Flaeche oben = Breite von "88:88" + CLOCK_PAD
+#define HEADER_CLOCK_GAP 6          // Mindestabstand Header-Text -> Uhr-Flaeche
 #define PAGE2_HINT "(2/2)"          // Seitenhinweis bei gemischter Anzeige
 #define HEADER_HINT_SPACE 6         // Breite des Leerzeichens vor dem Seitenhinweis
 #define STATION_BOX_SIZE 17         // Kaestchen mit Stationsnummer (zwei Stationen)
@@ -74,13 +81,26 @@ static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
 #define SPLASH_VERSION_Y 112   // Grundlinie der Versionszeile
 
 // --- Warndreieck (Stoerung, Ausfall) ---
-// Steht immer an derselben Stelle direkt links vom Trennstrich, das Ziel
-// wird in solchen Zeilen entsprechend kuerzer
+// Uhrzeit-Anzeige: links vor der Uhrzeit-Spalte, das Ziel wird in solchen
+// Zeilen entsprechend kuerzer. Die Werte gelten fuer COL_TIME und
+// verschieben sich mit der Spalte.
 #define WARNING_ICON_WIDTH 13
-#define WARNING_ICON_X     189   // Mitte des Dreiecks (Spitze), 183..195
-#define WARNING_DEST_END   183   // Ziel endet davor (plus DEST_MARGIN)
-static_assert(WARNING_ICON_X + WARNING_ICON_WIDTH / 2 < COL_PIPE2,
-              "Warndreieck ueberlappt den Trennstrich");
+#define WARNING_ICON_X     201   // Mitte des Dreiecks (Spitze), 195..207
+#define WARNING_DEST_END   195   // Ziel endet davor (plus DEST_MARGIN)
+static_assert(WARNING_ICON_X + WARNING_ICON_WIDTH / 2 < COL_TIME,
+              "Warndreieck ueberlappt die Uhrzeit");
+
+// --- Minuten-Anzeige ---
+// Nur Minuten ("4 min", "jetzt", ab 100 Minuten "99+ min"), rechtsbuendig
+// an fester Stelle. Rechts daneben bleibt immer Platz fuer das Warndreieck.
+#define MINUTES_RIGHT       276   // letzte Spalte des Minutentexts
+#define MINUTES_ICON_X      287   // Mitte des Warndreiecks, 281..293
+#define MINUTES_MAX         99    // darueber "99+"
+#define MINUTES_DEST_GAP    6     // Ziel endet so weit vor dem breitesten Minutentext
+static_assert(MINUTES_ICON_X - WARNING_ICON_WIDTH / 2 - MINUTES_RIGHT - 1 == 4,
+              "Abstand Minuten -> Warndreieck soll 4 px sein");
+static_assert(MINUTES_ICON_X + WARNING_ICON_WIDTH / 2 <= DISPLAY_WIDTH_PX - 3,
+              "Warndreieck ragt in den rechten Rand");
 
 // --- Stoerungszeile (erste Zeile: Dreieck, "S2:", Stoerungstext) ---
 #define INCIDENT_ICON_X      10   // Mittelachse zwischen Spalte 9 und 10 (Dreieck 2..17)
@@ -221,6 +241,89 @@ static void drawIncidentTriangle(int x, int yBaseline) {
 // Abfahrtsansicht
 // ============================================================
 
+// Cursor-Vorschub eines Textes in der Schrift font (wie print() ihn macht)
+static int textAdvance(const GFXfont* font, const String& text) {
+  int x = 0;
+  for (unsigned int i = 0; i < text.length(); i++) {
+    uint8_t c = (uint8_t)text[i];
+    if (c < font->first || c > font->last) continue;
+    x += font->glyph[c - font->first].xAdvance;
+  }
+  return x;
+}
+
+// Verspaetung fuer die Anzeige: Verfruehung unter EARLY_DEPARTURE_MIN
+// (config.h) wie puenktlich behandeln - "-1" verwirrt und ist meist nur
+// Rundung/Prognose
+static int shownDelay(const Departure& dep) {
+  int delay = dep.delayMin;
+  if (delay < 0 && delay > -EARLY_DEPARTURE_MIN) delay = 0;
+  return delay;
+}
+
+// Uhrzeit-Anzeige: Verspaetung ohne Einheit ("+3", verfruehte Abfahrt "-3",
+// Minus steckt schon in der Zahl), auf +/-DELAY_MAX_ABS begrenzt; "" bei
+// puenktlich oder Ausfall. Abweichung 0 (auch eine auf 0 gesetzte -1/-2)
+// nie anzeigen: Die API meldet puenktliche Abfahrten nie als realtime
+// (beobachtet), "+0" kam daher nur durch die Verfruehungs-Regel zustande.
+static String delayText(const Departure& dep) {
+  int delay = shownDelay(dep);
+  if (dep.cancelled || delay == 0) return "";
+  if (delay > DELAY_MAX_ABS) delay = DELAY_MAX_ABS;
+  if (delay < -DELAY_MAX_ABS) delay = -DELAY_MAX_ABS;
+  return (delay > 0 ? "+" : "") + String(delay);
+}
+
+// Rechte Kante von Uhrzeit (fett) plus " " und Verspaetung (8 pt),
+// relativ zum Cursor
+static int clockTextRight(const Departure& dep) {
+  int16_t bx, by;
+  uint16_t bw, bh;
+  display.setFont(&FreeSansBold9pt8b);
+  display.getTextBounds(dep.time, 0, 0, &bx, &by, &bw, &bh);
+  int right = bx + bw - 1;
+  String delay = delayText(dep);
+  if (delay.length() > 0) {
+    int adv = textAdvance(&FreeSansBold9pt8b, dep.time) + textAdvance(&FreeSans9pt8b, " ");
+    display.setFont(&FreeSans8pt8b);
+    display.getTextBounds(delay, adv, 0, &bx, &by, &bw, &bh);
+    right = bx + bw - 1;
+  }
+  return right;
+}
+
+// Minuten-Anzeige: Minuten bis zur tatsaechlichen Abfahrt (geplant +
+// Verspaetung), gerechnet als Differenz der Minuten wie die Uhr im Header
+// (14:07 -> 14:09 = "2 min"). number fett, suffix normal ("4 min", "jetzt",
+// ab 100 Minuten "99+ min"). left/right: gezeichnete Ausdehnung relativ zum
+// Cursor (Zahl in FreeSansBold9pt8b, Zusatz in FreeSans9pt8b).
+static void minutesText(const Departure& dep, long nowMinute, String& number,
+                        String& suffix, int& left, int& right) {
+  long diff = (long)((dep.planned + (time_t)shownDelay(dep) * 60) / 60) - nowMinute;
+  suffix = " min";
+  if (diff <= 0) {
+    number = "jetzt";
+    suffix = "";
+  } else if (diff > MINUTES_MAX) {
+    number = String(MINUTES_MAX) + "+";
+  } else {
+    number = String(diff);
+  }
+
+  int16_t bx, by;
+  uint16_t bw, bh;
+  display.setFont(&FreeSansBold9pt8b);
+  display.getTextBounds(number, 0, 0, &bx, &by, &bw, &bh);
+  left = bx;
+  right = bx + bw - 1;
+  if (suffix.length() > 0) {
+    int adv = textAdvance(&FreeSansBold9pt8b, number);
+    display.setFont(&FreeSans9pt8b);
+    display.getTextBounds(suffix, adv, 0, &bx, &by, &bw, &bh);
+    right = bx + bw - 1;
+  }
+}
+
 // Zeichnet Header und Abfahrtsliste in den Displayspeicher (ohne
 // display.update()). Header: Stationsname, bei dirLabel mit "-> Richtung"
 // ('Z' Zentrum, 'A' Auswaerts, 'H'/'R' Kennung, 0 = keine), auf Seite 2
@@ -243,40 +346,53 @@ static void drawContent(const Departure departures[], int found,
   uint16_t rbw, rbh;
   display.getTextBounds("88:88", 0, 0, &rbx, &rby, &rbw, &rbh);
 
-  int boxPaddingX = 8;
+  // Kopfzeilenhoehe wie bisher (frueher Rahmen um die Uhr)
   int boxPaddingY = 6;
-  int boxW = rbw + boxPaddingX * 2;
   int boxH = rbh + boxPaddingY * 2;
-  int boxX = display.width() - boxW - 5;
   int boxY = 2;
+  int separatorY = boxY + boxH + 3;
 
-  display.drawRect(boxX, boxY, boxW, boxH, BLACK);
+  // Schwarze Uhr-Flaeche: y = 0 bis areaBottom (1 px weiss ueber der
+  // Trennlinie), rechts bis zum Rand, linke Kante schraeg. Zeile fuer Zeile
+  // gezeichnet, Versatz gerundet.
+  int lastX = display.width() - 1;
+  int areaBottom = separatorY - 2;
+  int areaLeft = lastX - (rbw + CLOCK_PAD);
+  for (int y = 0; y <= areaBottom; y++) {
+    int x0 = areaLeft - (2 * y * CLOCK_SLANT + areaBottom) / (2 * areaBottom);
+    display.fillRect(x0, y, display.width() - x0, 1, BLACK);
+  }
 
+  // Uhr weiss, die gezeichneten Ziffern mittig zur mittleren Breite der
+  // Flaeche (vertikal ergibt boxPaddingY oben und unten gleichen Abstand)
   int16_t tbx, tby;
   uint16_t tbw, tbh;
   display.getTextBounds(time, 0, 0, &tbx, &tby, &tbw, &tbh);
-
-  int timeCursorX = boxX + (boxW - tbw) / 2;
+  int areaMidLeft = areaLeft - CLOCK_SLANT / 2;
+  int timeCursorX = areaMidLeft + (display.width() - areaMidLeft - tbw) / 2 - tbx;
   int timeCursorY = boxY + boxPaddingY - tby;
+  display.setTextColor(WHITE);
   display.setCursor(timeCursorX, timeCursorY);
   display.print(time);
+  display.setTextColor(BLACK);
 
   int boxCenterY = boxY + boxH / 2;
 
   display.setFont(&FreeSansBold9pt8b);
 
-  int headerRightLimit = boxX - HEADER_CLOCK_GAP;
+  // Header-Text endet vor der unteren linken Ecke der Uhr-Flaeche
+  int headerRightLimit = areaLeft - CLOCK_SLANT - HEADER_CLOCK_GAP;
   int availableWidth = headerRightLimit - 5;   // Header-Text beginnt bei x = 5
 
   // Header: [Nummer] Stationsname [-> Richtung] [(2/2)], muss vor der
-  // Uhr-Box enden. Kuerzung:
+  // Uhr-Flaeche enden. Kuerzung:
   // 1. passt alles, Richtung in Langform ("Zentrum" / "Auswaerts")
   // 2. sonst Richtung in Kurzform ("Ztr." / "Ausw.")
   // 3. reicht auch das nicht, wird zusaetzlich der Stationsname gekuerzt
   // Nummer und Seitenhinweis bleiben immer vollstaendig sichtbar.
   int nameX = 5;
   if (stationNumber > 0) {
-    // Kaestchen mit Nummer, vertikal mittig zur Uhr-Box
+    // Kaestchen mit Nummer, vertikal mittig zur Kopfzeile
     int boxTop = boxCenterY - STATION_BOX_SIZE / 2;
     display.fillRect(5, boxTop, STATION_BOX_SIZE, STATION_BOX_SIZE, BLACK);
     String number(stationNumber);
@@ -343,7 +459,6 @@ static void drawContent(const Departure departures[], int found,
     display.print(PAGE2_HINT);
   }
 
-  int separatorY = boxY + boxH + 3;
   display.fillRect(0, separatorY, display.width(), 3, BLACK);
 
   int rowHeight = 22;
@@ -378,113 +493,118 @@ static void drawContent(const Departure departures[], int found,
     display.setFont(&FreeSans9pt8b);
     display.setCursor(5, yStart);
     display.print(isPage2 ? "Keine weiteren Abfahrten" : "Keine Abfahrten gefunden");
-  } else {
+    return;
+  }
+
+  // Minuten-Anzeige: Die Ziele enden einheitlich vor dem breitesten
+  // Minutentext dieses Bildschirms (Minuten rechtsbuendig, Warndreieck
+  // rechts daneben). Uhrzeit-Anzeige: alle Uhrzeiten in einer Spalte, so
+  // weit rechts, dass der breiteste Zeitblock (mit Verspaetung) bei
+  // TIME_RIGHT endet; Warndreieck und Ziel-Ende ruecken mit.
+  bool asMinutes = (nowMinute > 0);
+  int timeColumn = COL_TIME;
+  if (!asMinutes) {
+    int widest = 0;
     for (int i = 0; i < found; i++) {
-      int y = yStart + (i + firstRow) * rowHeight;
+      int right = clockTextRight(departures[i]);
+      if (right > widest) widest = right;
+    }
+    timeColumn = TIME_RIGHT - widest;
+  }
+  int columnShift = timeColumn - COL_TIME;
+  int destEnd = DEST_END + columnShift;
+  int destEndWarning = WARNING_DEST_END + columnShift;
+  if (asMinutes) {
+    int columnLeft = MINUTES_RIGHT;
+    for (int i = 0; i < found; i++) {
+      String number, suffix;
+      int left, right;
+      minutesText(departures[i], nowMinute, number, suffix, left, right);
+      int drawnLeft = MINUTES_RIGHT - right + left;
+      if (drawnLeft < columnLeft) columnLeft = drawnLeft;
+    }
+    destEnd = columnLeft - MINUTES_DEST_GAP;
+    destEndWarning = destEnd;
+  }
 
-      display.setFont(&FreeSans9pt8b);
+  for (int i = 0; i < found; i++) {
+    int y = yStart + (i + firstRow) * rowHeight;
 
-      // Liniensymbol: S-/U-Bahn und Tram als Bitmap, Busse und unbekannte
-      // Linien als generierter Rahmen mit Nummer (line_icons.h). Die Breite
-      // variiert (max. 36 px), das Ziel beginnt trotzdem immer bei COL_DEST.
-      drawLineIcon(display, COL_ICON, y - LINE_ICON_HEIGHT + ICON_Y_OFFSET,
-                   departures[i].line, departures[i].isBus);
-      // Der Text-Fallback fuer Bus-Icons setzt die Schrift zurueck
-      display.setFont(&FreeSans9pt8b);
-      display.setTextColor(BLACK);
+    display.setFont(&FreeSans9pt8b);
 
-      // Warndreieck bei Stoerung oder Ausfall (abschaltbar) an fester
-      // Stelle links vom Trennstrich - das Ziel endet dann davor
-      bool warning = incidents &&
-                     (departures[i].hasWarning || departures[i].cancelled);
+    // Liniensymbol: S-/U-Bahn und Tram als Bitmap, Busse und unbekannte
+    // Linien als generierter Rahmen mit Nummer (line_icons.h). Die Breite
+    // variiert (max. 36 px), das Ziel beginnt trotzdem immer bei COL_DEST.
+    drawLineIcon(display, COL_ICON, y - LINE_ICON_HEIGHT + ICON_Y_OFFSET,
+                 departures[i].line, departures[i].isBus);
+    // Der Text-Fallback fuer Bus-Icons setzt die Schrift zurueck
+    display.setFont(&FreeSans9pt8b);
+    display.setTextColor(BLACK);
 
-      int destMaxWidth = (warning ? WARNING_DEST_END : COL_PIPE2) - COL_DEST - DEST_MARGIN;
+    // Warndreieck bei Stoerung oder Ausfall (abschaltbar): Uhrzeit-Anzeige
+    // fest vor der Uhrzeit (das Ziel endet dann davor), Minuten-Anzeige
+    // rechts neben den Minuten
+    bool warning = incidents &&
+                   (departures[i].hasWarning || departures[i].cancelled);
 
-      String dest = departures[i].multiDest
-                        ? fitEvenly(departures[i].destination, destMaxWidth)
-                        : fitText(departures[i].destination, destMaxWidth);
-      display.setCursor(COL_DEST, y);
-      display.print(dest);
+    int destMaxWidth = (warning ? destEndWarning : destEnd) - COL_DEST - DEST_MARGIN;
 
-      if (warning) drawWarningTriangle(WARNING_ICON_X, y);
+    String dest = departures[i].multiDest
+                      ? fitEvenly(departures[i].destination, destMaxWidth)
+                      : fitText(departures[i].destination, destMaxWidth);
+    display.setCursor(COL_DEST, y);
+    display.print(dest);
 
-      display.setCursor(COL_PIPE2, y);
-      display.print("|");
+    if (warning) drawWarningTriangle(asMinutes ? MINUTES_ICON_X : WARNING_ICON_X + columnShift, y);
 
-      // Verfruehung unter EARLY_DEPARTURE_MIN (config.h) wie puenktlich
-      // behandeln - "-1" verwirrt und ist meist nur Rundung/Prognose
-      int delay = departures[i].delayMin;
-      if (delay < 0 && delay > -EARLY_DEPARTURE_MIN) delay = 0;
-
-      // Minuten-Anzeige: Minuten bis zur tatsaechlichen Abfahrt (geplant +
-      // Verspaetung), gerechnet als Differenz der Minuten wie die Uhr im
-      // Header (14:07 -> 14:09 = "2 min"). Ab 60 Minuten Uhrzeit wie sonst.
-      // Minuten fett, " min" normal ("4 min"), "jetzt" fett
-      String timeText = departures[i].time;
-      String timeSuffix = "";
-      bool asMinutes = false;
-      if (nowMinute > 0) {
-        long diff = (long)((departures[i].planned + (time_t)delay * 60) / 60) - nowMinute;
-        if (diff < 60) {
-          asMinutes = true;
-          timeText = diff <= 0 ? String("jetzt") : String(diff);
-          if (diff > 0) timeSuffix = " min";
-        }
+    // Gezeichnete Ausdehnung des Textes merken (fuer den Strich bei Ausfall)
+    int textLeft, textRight;
+    display.setFont(&FreeSansBold9pt8b);
+    if (asMinutes) {
+      String number, suffix;
+      int left, right;
+      minutesText(departures[i], nowMinute, number, suffix, left, right);
+      int cursorX = MINUTES_RIGHT - right;
+      textLeft = cursorX + left;
+      textRight = cursorX + right;
+      display.setFont(&FreeSansBold9pt8b);
+      display.setCursor(cursorX, y);
+      display.print(number);
+      if (suffix.length() > 0) {
+        display.setFont(&FreeSans9pt8b);
+        display.print(suffix);
       }
-
-      // Gezeichnete Ausdehnung des Textes merken (fuer den Strich bei Ausfall)
+    } else {
+      // Abfahrtszeit fett
       int16_t tbx, tby;
       uint16_t tbw, tbh;
-      if (asMinutes) display.setFont(&FreeSansBold9pt8b);
-      display.getTextBounds(timeText, COL_TIME, y, &tbx, &tby, &tbw, &tbh);
-      int textLeft = tbx;
-      int textRight = tbx + tbw - 1;
-      display.setCursor(COL_TIME, y);
-      display.print(timeText);
-      display.setFont(&FreeSans9pt8b);
-      if (timeSuffix.length() > 0) {
-        display.getTextBounds(timeSuffix, display.getCursorX(), y, &tbx, &tby, &tbw, &tbh);
-        textRight = tbx + tbw - 1;
-        display.print(timeSuffix);
-      }
+      display.getTextBounds(departures[i].time, timeColumn, y, &tbx, &tby, &tbw, &tbh);
+      textLeft = tbx;
+      textRight = tbx + tbw - 1;
+      display.setCursor(timeColumn, y);
+      display.print(departures[i].time);
+    }
 
-      if (departures[i].cancelled) {
-        // Ausfall: Uhrzeit bzw. Minuten durchstreichen (Warndreieck steht
-        // links vom Trennstrich, siehe oben). Strich an den tatsaechlich
-        // gezeichneten Zeichen ausrichten (die Schrift hat links einen
-        // Vorlauf), Hoehe: Mitte der Ziffern
-        display.getTextBounds("0", COL_TIME, y, &tbx, &tby, &tbw, &tbh);
-        int strikeY = tby + tbh / 2;
-        int strikeX0 = textLeft - STRIKE_OVERHANG;
-        int strikeX1 = textRight + STRIKE_OVERHANG;
-        display.drawLine(strikeX0, strikeY, strikeX1, strikeY, BLACK);
+    if (departures[i].cancelled) {
+      // Ausfall: Uhrzeit bzw. Minuten durchstreichen. Strich an den
+      // tatsaechlich gezeichneten Zeichen ausrichten (die Schrift hat links
+      // einen Vorlauf), Hoehe: Mitte der Ziffern in der fetten Schrift
+      int16_t tbx, tby;
+      uint16_t tbw, tbh;
+      display.setFont(&FreeSansBold9pt8b);
+      display.getTextBounds("0", COL_TIME, y, &tbx, &tby, &tbw, &tbh);
+      int strikeY = tby + tbh / 2;
+      display.drawLine(textLeft - STRIKE_OVERHANG, strikeY,
+                       textRight + STRIKE_OVERHANG, strikeY, BLACK);
 
-      } else if (!asMinutes) {
-        // Abweichung 0 (auch eine auf 0 gesetzte -1/-2) nie anzeigen: Die API
-        // meldet puenktliche Abfahrten nie als realtime (beobachtet), "+0"
-        // kam daher nur noch durch die Verfruehungs-Regel zustande
-        bool showDelay = (delay != 0);
-
-        if (showDelay) {
-          // Verspaetung ohne Einheit: "+3", verfruehte Abfahrt "-3" (Minus
-          // steckt schon in der Zahl). Auf +/-DELAY_MAX_ABS begrenzt, damit
-          // der Text rechts nicht umbricht.
-          if (delay > DELAY_MAX_ABS) delay = DELAY_MAX_ABS;
-          if (delay < -DELAY_MAX_ABS) delay = -DELAY_MAX_ABS;
-
-          display.print(" ");
-          display.setFont(&FreeSansBold9pt8b);
-          if (delay >= 0) {
-            display.print("+");
-          }
-          display.print(delay);
-          display.setFont(&FreeSans9pt8b);
-        }
-      }
-
-      if (i < found - 1) {
-        int lineY = y + 6;
-        display.drawLine(0, lineY, display.width(), lineY, BLACK);
+    } else if (!asMinutes) {
+      // Verspaetung in 8 pt, davor ein Leerzeichen in 9 pt
+      String delay = delayText(departures[i]);
+      if (delay.length() > 0) {
+        display.setFont(&FreeSans9pt8b);
+        display.print(" ");
+        display.setFont(&FreeSans8pt8b);
+        display.print(delay);
       }
     }
   }

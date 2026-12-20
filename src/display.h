@@ -15,9 +15,10 @@ void displayShowSplash(const char* firmwareVersion);
 // dirLabel: Richtung im Header "Station -> ..." - 'Z' Zentrum, 'A'
 //   Auswaerts (ggf. Kurzform), 'H'/'R' die Kennung, 0 = nur Stationsname.
 // isPage2: Seitenhinweis "(2/2)" hinter dem Header.
-// minutes: Abfahrtszeit als Minuten bis zur Abfahrt ("4 min", "jetzt"),
-//   ab 60 Minuten Uhrzeit; false: Uhrzeit mit Verspaetung.
-// incidents: Warndreieck bei Stoerung/Ausfall (links vom Trennstrich);
+// minutes: Abfahrtszeit als Minuten bis zur Abfahrt ("4 min", "jetzt",
+//   ab 100 Minuten "99+ min"); false: Uhrzeit mit Verspaetung.
+// incidents: Warndreieck bei Stoerung/Ausfall (vor der Uhrzeit bzw.
+//   rechts neben den Minuten);
 //   false: keins, ausgefallene Fahrten nur durchgestrichen.
 // stationNumber = 1 oder 2: Nummer im schwarzen Kaestchen vor dem Namen
 //   (nur bei zwei Stationen), 0 = ohne.

@@ -7,6 +7,17 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Neues Design der Abfahrtsansicht:** Die Uhr steht weiß auf einer
+  schwarzen Fläche mit schräger linker Kante oben rechts. Zwischen den
+  Abfahrten gibt es keine Linien und vor der Zeit keinen senkrechten
+  Strich mehr. Die Abfahrtszeit ist fett, die Verspätung eine Größe
+  kleiner. Die Uhrzeiten stehen gemeinsam so weit rechts wie
+  möglich und rücken nur bei Verspätungen zusammen ein; Warndreieck und
+  Ziele rücken mit. Die Störungszeile bleibt wie bisher.
+- **Minuten-Anzeige:** zeigt jetzt nur noch Minuten, auch für spätere
+  Abfahrten (ab 100 Minuten „99+ min“), statt ab 60 Minuten die Uhrzeit.
+  Die Minuten stehen rechtsbündig, das Warndreieck rechts daneben; der
+  Platz dafür bleibt immer frei. Die Ziele nutzen den gewonnenen Platz.
 - **Startbildschirm:** Die Verkehrsmittel-Symbole (S-Bahn, U-Bahn, Bus,
   Tram, Regionalzug) sind jetzt direkt aus den MVV-Vorlagen auf 32×32
   Pixel verkleinert statt nachgezeichnet. Die Tram ist dadurch quadratisch

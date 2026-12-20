@@ -76,10 +76,11 @@
 // ------------------------------------------------------------
 // 0 = Uhrzeit mit Verspaetung ("10:34 +2")
 // 1 = Minuten bis zur Abfahrt, Verspaetung eingerechnet ("4 min", "jetzt";
-//     ab 60 Minuten Uhrzeit)
+//     ab 100 Minuten "99+ min")
 #define SHOW_MINUTES 0
 
-// 1 = Warndreieck bei Stoerungen und Ausfaellen (links vom Trennstrich);
+// 1 = Warndreieck bei Stoerungen und Ausfaellen (vor der Uhrzeit bzw.
+//     rechts neben den Minuten);
 // 0 = keins, ausgefallene Fahrten nur mit durchgestrichener Zeit.
 // Standardwert, im Portal unter "Anzeige" einstellbar.
 #define SHOW_INCIDENTS 1

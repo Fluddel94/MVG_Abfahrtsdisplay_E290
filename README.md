@@ -323,7 +323,7 @@ im selben WLAN sein.
   gewählt ist – die MVG nennt dabei nur die Zugnummer, nicht die Linie.
 - Seite 2 (Abfahrt 5–8) gibt es für Station 1, Station 2 zeigt vier
   Abfahrten.
-- In der Minuten-Anzeige stehen Abfahrten ab 60 Minuten mit Uhrzeit.
+- Die Minuten-Anzeige zeigt höchstens „99+ min“.
 - Außerhalb Münchens nennt die MVG Haltestellen oft ohne Ort (z.B. „Stadt
   Busbahnhof“ statt „Wasserburg Stadt Busbahnhof“).
 - Pünktliche Abfahrten sehen genauso aus wie Abfahrten ohne Live-Daten.
