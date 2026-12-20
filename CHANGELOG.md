@@ -14,6 +14,13 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   kleiner. Die Uhrzeiten stehen gemeinsam so weit rechts wie
   möglich und rücken nur bei Verspätungen zusammen ein; Warndreieck und
   Ziele rücken mit. Die Störungszeile bleibt wie bisher.
+- **Zeitblock:** Unter der Uhr-Fläche zieht sich ab der Spitze der
+  Schräge ein schwarzer Block bis zum unteren Rand; die Kopf-Trennlinie
+  bleibt sichtbar. Abfahrtszeit und Verspätung bzw. Minuten stehen weiß
+  darin, alle Uhrzeiten beginnen an derselben Stelle (Platz für bis zu
+  „+99“). Das Warndreieck steht direkt links vom Block. Die Abfahrten
+  trennt eine 1-px-Linie, im Block weiß; unter der Störungszeile schließt
+  der Block direkt an deren Linie an.
 - **Minuten-Anzeige:** zeigt jetzt nur noch Minuten, auch für spätere
   Abfahrten (ab 100 Minuten „99+ min“), statt ab 60 Minuten die Uhrzeit.
   Die Minuten stehen rechtsbündig, das Warndreieck rechts daneben; der
