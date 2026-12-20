@@ -19,10 +19,10 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   bleibt sichtbar. Abfahrtszeit und Verspätung bzw. Minuten stehen weiß
   darin, alle Uhrzeiten beginnen an derselben Stelle (Platz für bis zu
   „+99“). Das Warndreieck steht direkt links vom Block. Die Abfahrten
-  trennt eine 1-px-Linie, im Block weiß; unter der Störungszeile schließt
-  der Block direkt an deren Linie an.
+  trennt eine 1-px-Linie, im Block weiß. Die Linie unter der
+  Störungszeile läuft wie die Kopflinie durch, mit 1 px Weiß zum Block.
 - **Minuten-Anzeige:** zeigt jetzt nur noch Minuten, auch für spätere
-  Abfahrten (ab 100 Minuten „99+ min“), statt ab 60 Minuten die Uhrzeit.
+  Abfahrten (ab 1000 Minuten „999+ min“), statt ab 60 Minuten die Uhrzeit.
   Die Minuten stehen rechtsbündig, das Warndreieck rechts daneben; der
   Platz dafür bleibt immer frei. Die Ziele nutzen den gewonnenen Platz.
 - **Abrufzeitpunkt:** Die zufällige Sekunde für den Abruf (:30–:50) wird

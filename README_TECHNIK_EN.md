@@ -245,9 +245,8 @@ folder, the Arduino IDE only compiles this folder.
   "→ Zentrum/Auswärts/H/R").
 - **Minutes view:** `Departure.planned` (planned departure, Unix time) plus
   delay, computed as the difference in minutes like the clock in the
-  header (14:07 → 14:09 = "2 min"), 100 minutes or more as "99+ min".
-  Right-aligned up to `MINUTES_RIGHT`; destinations end before the widest
-  minutes text.
+  header (14:07 → 14:09 = "2 min"), 1000 minutes or more as "999+ min".
+  Right-aligned to the right edge of the content in the time block.
 - **Bridging disruptions:** if a request fails, the display keeps showing
   the departures (the time is updated on the full minute) and retries
   every `ERROR_RETRY_INTERVAL_MS` (10 s) without blocking. Only when the

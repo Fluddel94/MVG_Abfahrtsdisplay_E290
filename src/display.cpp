@@ -88,9 +88,9 @@ static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
 #define WARNING_DEST_GAP  16   // Ziel-Ende (vor DEST_MARGIN) so weit links vom Block
 
 // --- Minuten-Anzeige ---
-// Nur Minuten ("4 min", "jetzt", ab 100 Minuten "99+ min"), rechtsbuendig
+// Nur Minuten ("4 min", "jetzt", ab 1000 Minuten "999+ min"), rechtsbuendig
 // an der rechten Kante des Inhalts im Zeitblock.
-#define MINUTES_MAX         99    // darueber "99+"
+#define MINUTES_MAX         999   // darueber "999+" ("999+ min" passt in den Zeitblock)
 
 // --- Stoerungszeile (erste Zeile: Dreieck, "S2:", Stoerungstext) ---
 #define INCIDENT_ICON_X      10   // Mittelachse zwischen Spalte 9 und 10 (Dreieck 2..17)
@@ -267,7 +267,7 @@ static String delayText(const Departure& dep) {
 // Minuten-Anzeige: Minuten bis zur tatsaechlichen Abfahrt (geplant +
 // Verspaetung), gerechnet als Differenz der Minuten wie die Uhr im Header
 // (14:07 -> 14:09 = "2 min"). number fett, suffix normal ("4 min", "jetzt",
-// ab 100 Minuten "99+ min"). left/right: gezeichnete Ausdehnung relativ zum
+// ab 1000 Minuten "999+ min"). left/right: gezeichnete Ausdehnung relativ zum
 // Cursor (Zahl in FreeSansBold9pt8b, Zusatz in FreeSans9pt8b).
 static void minutesText(const Departure& dep, long nowMinute, String& number,
                         String& suffix, int& left, int& right) {
@@ -451,18 +451,21 @@ static void drawContent(const Departure departures[], int found,
     int y = yStart;
     drawIncidentTriangle(INCIDENT_ICON_X, y);
     display.setFont(&FreeSansBold8pt8b);
-    display.setCursor(INCIDENT_TEXT_X, y);
+    // Text 1 px hoeher als das Dreieck, damit unter den Unterlaengen
+    // 1 px Luft zur Linie bleibt
+    display.setCursor(INCIDENT_TEXT_X, y - 1);
     display.print(incidentDep->line + ":");
     int textX = display.getCursorX() + INCIDENT_LABEL_GAP;
-    display.setCursor(textX, y);
+    display.setCursor(textX, y - 1);
     display.print(fitEllipsis(incidentDep->incident,
                               display.width() - INCIDENT_RIGHT_MARGIN - textX));
-    display.drawLine(0, y + 6, display.width(), y + 6, BLACK);
+    // Linie unter der Stoerungszeile (Unterlaengen reichen bis y + 3)
+    display.drawLine(0, y + 5, display.width(), y + 5, BLACK);
     firstRow = 1;
   }
 
-  // Zeitblock: ab der Spitze der Uhr-Flaeche bis zum unteren Rand. Unter
-  // der Stoerungszeile schliesst er direkt an deren Linie an.
+  // Zeitblock: ab der Spitze der Uhr-Flaeche bis zum unteren Rand. Wie
+  // unter der Kopflinie bleibt unter der Linie der Stoerungszeile 1 px weiss.
   int blockX = areaLeft - CLOCK_SLANT;
   int blockTop = (firstRow > 0) ? yStart + 7 : separatorY + 4;
   if (found > 0) {

@@ -246,8 +246,8 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   (`viewDirection()`, `headerDirection()` für „→ Zentrum/Auswärts/H/R“).
 - **Minuten-Anzeige:** `Departure.planned` (geplante Abfahrt, Unix-Zeit)
   plus Verspätung, gerechnet als Differenz der Minuten wie die Uhr im Kopf
-  (14:07 → 14:09 = „2 min“), ab 100 Minuten „99+ min“. Rechtsbündig bis
-  `MINUTES_RIGHT`; die Ziele enden vor dem breitesten Minutentext.
+  (14:07 → 14:09 = „2 min“), ab 1000 Minuten „999+ min“. Rechtsbündig an der
+  rechten Kante des Inhalts im Zeitblock.
 - **Störungen überbrücken:** Misslingt ein Abruf, bleibt die Anzeige
   stehen (Uhrzeit wird zur vollen Minute aktualisiert) und es wird alle
   `ERROR_RETRY_INTERVAL_MS` (10 s) erneut versucht, ohne zu blockieren.

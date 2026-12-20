@@ -76,7 +76,7 @@
 // ------------------------------------------------------------
 // 0 = Uhrzeit mit Verspaetung ("10:34 +2")
 // 1 = Minuten bis zur Abfahrt, Verspaetung eingerechnet ("4 min", "jetzt";
-//     ab 100 Minuten "99+ min")
+//     ab 1000 Minuten "999+ min")
 #define SHOW_MINUTES 0
 
 // 1 = Warndreieck bei Stoerungen und Ausfaellen (vor der Uhrzeit bzw.
