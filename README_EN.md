@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="bilder/gehaeuse_slim_foto.jpg" width="32%" alt="Slim case in olive green, display showing departures at Pasing with a disruption line">
-  <img src="bilder/pasing.jpg" width="32%" alt="Display in its case on a shelf, departures at Pasing with delays">
+  <img src="bilder/display_neu.png" width="32%" alt="Rendered view of the display from 2.8.0 in the slim case: departure times in white in the black time block, Pasing with two delays and one cancellation">
   <img src="bilder/gehaeuse_slim.jpg" width="32%" alt="Display in the slim case, departures at Pasing with disruption line and delays">
 </p>
 
@@ -250,6 +250,10 @@ Stop, Wi-Fi and settings are preserved in every case.
   select it in the portal under *Firmware aktualisieren* →
   *Firmware-Datei hochladen* (upload firmware file) and click *Hochladen*
   (upload). The display restarts afterwards.
+
+After the update, leave the display powered for about a minute until the
+new firmware is confirmed – otherwise it starts with the previous version
+the next time it is switched on.
 
 If a new firmware does not start properly (crash within the first 30
 seconds with Wi-Fi), the display goes back to the previous version by

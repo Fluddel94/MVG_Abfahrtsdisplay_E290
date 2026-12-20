@@ -198,12 +198,9 @@ folder, the Arduino IDE only compiles this folder.
   a warning triangle, `INFO` (e.g. fare notes) is deliberately ignored. Add
   new trip-relevant message types in `mvg_api.cpp`. `drawContent()` in
   `display.cpp` draws the triangle (disruption and cancellation) only with
-  `showIncidents`: in clock mode before the time column (`WARNING_ICON_X`,
-  the destination then ends at `WARNING_DEST_END`; both move with the
-  column, which sits so far right that the widest time block ends at
-  `TIME_RIGHT`), in
-  minutes mode right of the minutes (`MINUTES_ICON_X`, the space always
-  stays free).
+  `showIncidents`, in both modes directly left of the black time block
+  (centre `WARNING_BLOCK_X` px before the block, the destination then ends
+  `WARNING_DEST_GAP` px before the block).
 - **Disruption row:** `parseDepartures()` keeps the text of the first
   `INCIDENT` message per departure (`Departure.incident`, Latin-1, at most
   `INCIDENT_TEXT_MAX` characters); merged trips and replacement trains

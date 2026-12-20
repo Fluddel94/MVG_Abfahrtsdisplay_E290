@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="bilder/gehaeuse_slim_foto.jpg" width="32%" alt="Gehäuse Slim in Olivgrün, Display mit Abfahrten Pasing und Störungszeile">
-  <img src="bilder/pasing.jpg" width="32%" alt="Display im Gehäuse auf dem Regal, Abfahrten Pasing mit Verspätungen">
+  <img src="bilder/display_neu.png" width="32%" alt="Gerenderte Ansicht des Displays ab 2.8.0 im Gehäuse Slim: Abfahrtszeiten weiß im schwarzen Zeitblock, Pasing mit zwei Verspätungen und einem Ausfall">
   <img src="bilder/gehaeuse_slim.jpg" width="32%" alt="Display im Gehäuse Slim, Abfahrten Pasing mit Störungszeile und Verspätungen">
 </p>
 
@@ -246,6 +246,10 @@ Haltestelle, WLAN und Einstellungen bleiben bei allen Wegen erhalten.
   herunterladen, im Portal unter *Firmware aktualisieren* →
   *Firmware-Datei hochladen* auswählen und *Hochladen*. Das Display
   startet danach neu.
+
+Nach dem Update das Display etwa eine Minute am Strom lassen, bis die neue
+Firmware bestätigt ist – sonst startet es beim nächsten Einschalten wieder
+mit der vorherigen Version.
 
 Startet eine neue Firmware nicht richtig (Absturz in den ersten 30
 Sekunden mit WLAN), kehrt das Display beim nächsten Start von selbst zur

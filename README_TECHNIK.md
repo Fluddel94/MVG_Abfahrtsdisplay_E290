@@ -198,12 +198,9 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   Fahrtende) lösen ein Warndreieck aus, `INFO` (z.B. Tarifhinweise) wird
   bewusst ignoriert. Neue fahrtrelevante Meldungstypen in `mvg_api.cpp`
   ergänzen. Das Dreieck (Störung und Ausfall) zeichnet `drawContent()` in
-  `display.cpp` nur bei `showIncidents`: in der Uhrzeit-Anzeige vor der
-  Uhrzeit-Spalte (`WARNING_ICON_X`, das Ziel endet dann bei
-  `WARNING_DEST_END`; beide rücken mit der Spalte, die so weit rechts
-  steht, dass der breiteste Zeitblock bei `TIME_RIGHT` endet), in der
-  Minuten-Anzeige rechts neben den Minuten
-  (`MINUTES_ICON_X`, der Platz bleibt immer frei).
+  `display.cpp` nur bei `showIncidents`, in beiden Anzeigen direkt links
+  vom schwarzen Zeitblock (Mitte `WARNING_BLOCK_X` px vor dem Block, das
+  Ziel endet dann `WARNING_DEST_GAP` px vor dem Block).
 - **Störungszeile:** `parseDepartures()` merkt sich je Abfahrt den Text der
   ersten `INCIDENT`-Meldung (`Departure.incident`, Latin-1, höchstens
   `INCIDENT_TEXT_MAX` Zeichen); zusammengefasste Fahrten und Ersatzzüge

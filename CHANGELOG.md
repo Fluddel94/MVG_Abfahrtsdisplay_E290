@@ -8,23 +8,17 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ### Geändert
 - **Neues Design der Abfahrtsansicht:** Die Uhr steht weiß auf einer
-  schwarzen Fläche mit schräger linker Kante oben rechts. Zwischen den
-  Abfahrten gibt es keine Linien und vor der Zeit keinen senkrechten
-  Strich mehr. Die Abfahrtszeit ist fett, die Verspätung eine Größe
-  kleiner. Die Uhrzeiten stehen gemeinsam so weit rechts wie
-  möglich und rücken nur bei Verspätungen zusammen ein; Warndreieck und
-  Ziele rücken mit. Die Störungszeile bleibt wie bisher.
-- **Zeitblock:** Unter der Uhr-Fläche zieht sich ab der Spitze der
-  Schräge ein schwarzer Block bis zum unteren Rand; die Kopf-Trennlinie
-  bleibt sichtbar. Abfahrtszeit und Verspätung bzw. Minuten stehen weiß
-  darin, alle Uhrzeiten beginnen an derselben Stelle (Platz für bis zu
-  „+99“). Das Warndreieck steht direkt links vom Block. Die Abfahrten
-  trennt eine 1-px-Linie, im Block weiß. Die Linie unter der
+  schwarzen Fläche mit schräger linker Kante oben rechts. Ab der Spitze
+  der Schräge zieht sich ein schwarzer Zeitblock bis zum unteren Rand; die
+  Kopflinie bleibt sichtbar. Abfahrtszeit (fett) und Verspätung (eine
+  Größe kleiner) stehen weiß darin, alle Uhrzeiten beginnen an derselben
+  Stelle (Platz für bis zu „+99“). Den senkrechten Strich vor der Zeit gibt
+  es nicht mehr, dafür trennt eine 1-px-Linie die Abfahrten (im Block
+  weiß). Das Warndreieck steht direkt links vom Block. Die Linie unter der
   Störungszeile läuft wie die Kopflinie durch, mit 1 px Weiß zum Block.
 - **Minuten-Anzeige:** zeigt jetzt nur noch Minuten, auch für spätere
   Abfahrten (ab 1000 Minuten „999+ min“), statt ab 60 Minuten die Uhrzeit.
-  Die Minuten stehen rechtsbündig, das Warndreieck rechts daneben; der
-  Platz dafür bleibt immer frei. Die Ziele nutzen den gewonnenen Platz.
+  Die Minuten stehen rechtsbündig im Zeitblock.
 - **Abrufzeitpunkt:** Die zufällige Sekunde für den Abruf (:30–:50) wird
   nur noch einmal nach dem Start gewürfelt und bleibt dann gleich, statt
   jede Minute neu.
