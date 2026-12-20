@@ -219,7 +219,7 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
 - **API-Abrufe:** Abfahrten werden in `fetchStation()` (.ino, Abschnitt
   Update-Steuerung) abgerufen. Seit 2.6.1 ruft das Display jede Minute zu
   einer zufälligen Sekunde zwischen `FETCH_WINDOW_START` und
-  `FETCH_WINDOW_END` (:30–:50, jede Minute neu gewürfelt) ab
+  `FETCH_WINDOW_END` (:30–:50, einmal nach dem Start gewürfelt, danach fest) ab
   (`prefetchDepartures()`, füllt nur den Zwischenspeicher) und zeichnet zur
   vollen Minute (`UPDATE_TARGET_SECOND`) aus dem Zwischenspeicher – so
   fragen nicht alle Geräte gleichzeitig bei der MVG an, und die Uhrzeit

@@ -219,7 +219,7 @@ folder, the Arduino IDE only compiles this folder.
 - **API requests:** departures are fetched in `fetchStation()` (.ino,
   section Update-Steuerung). Since 2.6.1 the display fetches every minute
   at a random second between `FETCH_WINDOW_START` and `FETCH_WINDOW_END`
-  (:30–:50, re-rolled every minute) (`prefetchDepartures()`, only fills
+  (:30–:50, rolled once after start-up, then fixed) (`prefetchDepartures()`, only fills
   the cache) and draws from the cache on the full minute
   (`UPDATE_TARGET_SECOND`) – so not all devices hit the MVG at the same
   time, and the clock changes on time. When drawing, `dropDeparted()` hides

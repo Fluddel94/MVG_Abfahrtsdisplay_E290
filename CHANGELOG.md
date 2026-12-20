@@ -18,6 +18,9 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
   Abfahrten (ab 100 Minuten „99+ min“), statt ab 60 Minuten die Uhrzeit.
   Die Minuten stehen rechtsbündig, das Warndreieck rechts daneben; der
   Platz dafür bleibt immer frei. Die Ziele nutzen den gewonnenen Platz.
+- **Abrufzeitpunkt:** Die zufällige Sekunde für den Abruf (:30–:50) wird
+  nur noch einmal nach dem Start gewürfelt und bleibt dann gleich, statt
+  jede Minute neu.
 - **Startbildschirm:** Die Verkehrsmittel-Symbole (S-Bahn, U-Bahn, Bus,
   Tram, Regionalzug) sind jetzt direkt aus den MVV-Vorlagen auf 32×32
   Pixel verkleinert statt nachgezeichnet. Die Tram ist dadurch quadratisch

@@ -1,5 +1,5 @@
 // Version: 2.7.0
-// Letzte Änderung: 20.12.2026 11:47
+// Letzte Änderung: 20.12.2026 12:04
 #define FW_VERSION "2.7.0"
 
 // ------------------------------------------------------------
@@ -90,8 +90,8 @@ bool logModeActive = false;
 int updateCounter = 0;
 int lastUpdateMinute = -1;
 // Vorab-Abruf (siehe config.h, FETCH_WINDOW_*): Minute, in der er schon
-// lief, und die fuer die laufende Minute gewuerfelte Sekunde (-1 = noch
-// nicht gewuerfelt)
+// lief, und die einmal nach dem Start gewuerfelte Sekunde (-1 = noch
+// nicht gewuerfelt; bleibt danach bis zum naechsten Neustart gleich)
 int prefetchMinute = -1;
 int prefetchSecond = -1;
 
@@ -407,8 +407,10 @@ void loop() {
   localtime_r(&nowRaw, &nowInfo);
 
   // Vorab-Abruf zur gewuerfelten Sekunde, erst nachdem in dieser Minute
-  // gezeichnet wurde. ">=": verpasst die Loop die Sekunde (Display-Update,
-  // Taste, Portal-Suche), wird der Abruf in derselben Minute nachgeholt.
+  // gezeichnet wurde. Die Sekunde wird nur einmal nach dem Start
+  // gewuerfelt und bleibt dann gleich. ">=": verpasst die Loop die Sekunde
+  // (Display-Update, Taste, Portal-Suche), wird der Abruf in derselben
+  // Minute nachgeholt.
   if (nowInfo.tm_min == lastUpdateMinute && nowInfo.tm_min != prefetchMinute) {
     if (prefetchSecond < 0) {
       prefetchSecond = FETCH_WINDOW_START +
@@ -416,7 +418,6 @@ void loop() {
     }
     if (nowInfo.tm_sec >= prefetchSecond) {
       prefetchMinute = nowInfo.tm_min;
-      prefetchSecond = -1;
       prefetchDepartures(nowInfo.tm_sec);
     }
   }
