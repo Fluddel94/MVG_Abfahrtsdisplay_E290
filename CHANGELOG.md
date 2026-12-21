@@ -6,6 +6,8 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ## [Unveröffentlicht]
 
+## [2.8.0] – 21.12.2026
+
 ### Neu
 - **Design im Portal wählbar:** Unter „Anzeige“ → *Design* gibt es
   „Modern“ (Standard) und „Klassisch“. Klassisch sieht

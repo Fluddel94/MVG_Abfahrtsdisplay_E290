@@ -1,6 +1,6 @@
-// Version: 2.7.0
-// Letzte Änderung: 20.12.2026 19:54
-#define FW_VERSION "2.7.0"
+// Version: 2.8.0
+// Letzte Änderung: 21.12.2026 13:29
+#define FW_VERSION "2.8.0"
 
 // ------------------------------------------------------------
 // Konfiguration
