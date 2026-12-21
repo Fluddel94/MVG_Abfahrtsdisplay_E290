@@ -8,6 +8,12 @@
 // Display initialisieren (einmalig in setup())
 void displayInit();
 
+// Design der Abfahrtsansicht (Portal "Anzeige", DISPLAY_DESIGN in config.h),
+// gilt ab dem naechsten displayShowDepartures(). Unbekannte Werte = Zeitblock.
+#define DESIGN_ZEITBLOCK 0   // schwarzer Zeitblock rechts (ab 2.8.0)
+#define DESIGN_CLASSIC   1   // Uhr im Rahmen, Strich vor der Zeit (bis 2.7.0)
+void displaySetDesign(uint8_t design);
+
 // Startbildschirm mit Projektname und Firmware-Version
 void displayShowSplash(const char* firmwareVersion);
 

@@ -54,7 +54,8 @@ arbeitet (`git clone`), bekommt den Ordner direkt mit dem richtigen Namen.
   gespeicherte Werte haben immer Vorrang. Linienauswahl, Richtung je
   Station (außer „umschaltbar“ über `FEATURE_DIRECTION_VIEW`), Zentrum-
   Zuordnung und Tastenbelegung gibt es nur im Portal. `SHOW_MINUTES`
-  legt fest, ob die Abfahrtszeit als Uhrzeit oder in Minuten erscheint.
+  legt fest, ob die Abfahrtszeit als Uhrzeit oder in Minuten erscheint,
+  `DISPLAY_DESIGN` das Design (0 = Zeitblock, 1 = Klassisch).
 - **Fehlersuche:** `DEBUG_LOG 1` in `config.h` schaltet zusätzliche
   Ausgaben im seriellen Monitor ein (Antwortgrößen, freier Arbeitsspeicher,
   Einzelschritte der Linienliste). Für den Alltag und Releases `0`.
@@ -241,6 +242,14 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   aus, auch während ein WLAN-Ausfall überbrückt wird (dann nur aus dem
   Zwischenspeicher). Die Ansicht ergibt sich aus `activeKey`
   (`viewDirection()`, `headerDirection()` für „→ Zentrum/Auswärts/H/R“).
+- **Design:** `displayShowDepartures()` zeichnet je nach
+  `displaySetDesign()` (vom .ino in `redrawFromCache()` mit
+  `appSettings.design` gesetzt) mit `drawContent()` (Zeitblock, Standard)
+  oder `drawContentClassic()` (Aussehen wie 2.7.0, Konstanten mit Präfix
+  `CLASSIC_`, Minuten linksbündig ab `CLASSIC_COL_TIME`). Kopfzeilentext
+  (`drawHeaderText()`), Dreiecke, Kürzen, `delayText()` und `minutesText()`
+  teilen sich beide. Änderungen an der Abfahrtsansicht in beiden Funktionen
+  pflegen.
 - **Minuten-Anzeige:** `Departure.planned` (geplante Abfahrt, Unix-Zeit)
   plus Verspätung, gerechnet als Differenz der Minuten wie die Uhr im Kopf
   (14:07 → 14:09 = „2 min“), ab 1000 Minuten „999+ min“. Rechtsbündig an der
@@ -296,7 +305,7 @@ kompiliert außer dem Hauptordner nur diesen Ordner.
   seit 2.5.0 `showInc` (Warndreieck, Standard `SHOW_INCIDENTS`) und
   `fullRef` (Full Refresh alle n Minuten, Standard `FULL_REFRESH_EVERY`,
   begrenzt auf `FULL_REFRESH_MIN`..`FULL_REFRESH_MAX`); seit 2.6.0
-  `incText` (Störungstext in Zeile 1, Standard `SHOW_INCIDENT_TEXT`); seit 2.7.0 `wkRestart` (wöchentlicher Neustart, Standard `WEEKLY_RESTART`), `disp1`, `disp2` (Anzeigenamen, UTF-8, leer = Name von der MVG); „umschaltbar“ ist `dir1` `U` im
+  `incText` (Störungstext in Zeile 1, Standard `SHOW_INCIDENT_TEXT`); seit 2.7.0 `wkRestart` (wöchentlicher Neustart, Standard `WEEKLY_RESTART`), `disp1`, `disp2` (Anzeigenamen, UTF-8, leer = Name von der MVG); seit 2.8.0 `design` (0 = Zeitblock, 1 = Klassisch, Standard `DISPLAY_DESIGN`); „umschaltbar“ ist `dir1` `U` im
   Speicher, im NVS als `dirView` + `dir1` `B` (damit 2.2.0 nach einem
   Downgrade passt; auch `zentrumIsH`, `defZentrum`, `qrOn` werden weiter
   geschrieben). Fehlen die neuen Schlüssel (Update von 2.2.0), übernimmt

@@ -38,6 +38,8 @@ Wer selbst kompilieren oder den Code ändern möchte: **[README_TECHNIK.md](READ
 - **Die nächsten 4 Abfahrten** mit Linie, Ziel, Uhrzeit und Verspätung
   (z.B. `+3`). Pünktliche Abfahrten zeigen nur die Uhrzeit. Wahlweise
   Minuten bis zur Abfahrt (**4** min, **jetzt**), Verspätung eingerechnet.
+- **Zwei Designs:** *Modern* (Zeiten weiß im schwarzen Block rechts,
+  Standard) oder *Klassisch* wie bis Version 2.7.0, im Portal wählbar.
 - **Richtungen:** alle gemischt, umschaltbar zwischen „Zentrum“ und
   „Auswärts“ (per Taste), nur eine Richtung oder je Linie festgelegt. Im
   Kopf steht dann z.B. „Pasing → Zentrum“.
@@ -195,7 +197,9 @@ Außerdem:
   Verkehrsmitteln, eigener Richtung und eigenen Linien, gleiche Schritte
   wie oben. Im Kopf steht dann die Nummer der Station. Sie wird
   automatisch einer freien Taste zugeordnet.
-- **Anzeige:** Abfahrtszeit als *Uhrzeit* (10:34 +2) oder *Minuten*
+- **Anzeige:** *Design* der Abfahrtsansicht: *Modern* (Standard)
+  oder *Klassisch* (wie bis 2.7.0) mit Uhr im Rahmen und Strich vor der Zeit.
+  Abfahrtszeit als *Uhrzeit* (10:34 +2) oder *Minuten*
   (**4** min). Häkchen „Störungen anzeigen“ (Standard: an): ohne Häkchen
   kein Warndreieck, ausgefallene Fahrten sind nur durchgestrichen. Mit
   Häkchen: *Störungen zeigen als* *Symbol* (nur Warndreieck) oder

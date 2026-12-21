@@ -53,6 +53,8 @@ struct DeviceSettings {
   // Auto-Reset: Ansicht einer Taste nach 30 s beenden (sonst bleibt sie)
   bool viewAutoBack;
 
+  // Design der Abfahrtsansicht (DESIGN_ZEITBLOCK / DESIGN_CLASSIC, display.h)
+  uint8_t design;
   // Abfahrtszeit als Minuten bis zur Abfahrt ("4 min") statt Uhrzeit
   bool showMinutes;
   // Warndreieck bei Stoerung/Ausfall (sonst nur durchgestrichene Zeit)

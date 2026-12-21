@@ -44,6 +44,27 @@
 #define BLOCK_DEST_GAP       2    // Ziel-Ende (vor DEST_MARGIN) links vom Block
 #define ROW_LINE_OFFSET      17   // Trennlinie so weit ueber der Grundlinie
 
+// --- Klassisches Design (Stand 2.7.0, im Portal waehlbar) ---
+// Uhr im Rahmen, senkrechter Strich vor der Zeit, Linien zwischen den
+// Abfahrten. Rechts von CLASSIC_COL_TIME muessen Uhrzeit ("88:88", 45 px)
+// plus Leerzeichen und eine zweistellige Verspaetung in Fettschrift
+// (" +99", 36 px) passen; "999+ min" (Minuten-Anzeige) ist schmaler.
+#define CLASSIC_COL_PIPE2        199
+#define CLASSIC_COL_TIME         212
+#define CLASSIC_TIME_TEXT_WIDTH  45
+#define CLASSIC_DELAY_TEXT_WIDTH 36
+#define DISPLAY_WIDTH_PX         296   // Vision Master E290 quer
+static_assert(CLASSIC_COL_TIME + CLASSIC_TIME_TEXT_WIDTH + CLASSIC_DELAY_TEXT_WIDTH
+                  <= DISPLAY_WIDTH_PX - 2,
+              "Verspaetung passt nicht mehr rechts neben die Uhrzeit");
+#define CLASSIC_CLOCK_PAD_X      8     // Rahmen um die Uhr: Innenabstand links/rechts
+// Warndreieck direkt links vom Trennstrich, das Ziel endet davor
+#define CLASSIC_WARNING_ICON_WIDTH 13
+#define CLASSIC_WARNING_ICON_X     189   // Mitte des Dreiecks (Spitze), 183..195
+#define CLASSIC_WARNING_DEST_END   183   // Ziel endet davor (plus DEST_MARGIN)
+static_assert(CLASSIC_WARNING_ICON_X + CLASSIC_WARNING_ICON_WIDTH / 2 < CLASSIC_COL_PIPE2,
+              "Warndreieck ueberlappt den Trennstrich");
+
 // Das Ziel beginnt immer bei COL_DEST, egal wie breit das Liniensymbol ist.
 // Das breiteste Symbol (S-Bahn, LINE_ICON_MAX_WIDTH) muss davor passen.
 static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
@@ -108,6 +129,9 @@ static_assert(COL_ICON + LINE_ICON_MAX_WIDTH < COL_DEST,
 #define INFO_LINE_HEIGHT 18
 
 static EInkDisplay_VisionMasterE290 display;
+
+// Design der Abfahrtsansicht (DESIGN_ZEITBLOCK / DESIGN_CLASSIC, display.h)
+static uint8_t departureDesign = DISPLAY_DESIGN;
 
 // ============================================================
 // Text-Hilfsfunktionen
@@ -296,72 +320,19 @@ static void minutesText(const Departure& dep, long nowMinute, String& number,
   }
 }
 
-// Zeichnet Header und Abfahrtsliste in den Displayspeicher (ohne
-// display.update()). Header: Stationsname, bei dirLabel mit "-> Richtung"
-// ('Z' Zentrum, 'A' Auswaerts, 'H'/'R' Kennung, 0 = keine), auf Seite 2
-// mit Hinweis "(2/2)" (isPage2). Bei stationNumber 1/2 steht die Nummer
-// weiss in einem schwarzen Kaestchen vor dem Namen. minutes: Abfahrtszeit
-// als Minuten bis zur Abfahrt. incidents: Warndreieck bei Stoerung/Ausfall.
-// incidentDep: Abfahrt, deren Stoerungstext die erste Zeile zeigt (die
-// Abfahrten folgen dann ab Zeile 2), nullptr = keine Stoerungszeile.
-static void drawContent(const Departure departures[], int found,
-                        const String& stationName, char dirLabel,
-                        bool isPage2, bool minutes, bool incidents,
-                        int stationNumber, const Departure* incidentDep) {
-  display.setTextColor(BLACK);
-
-  display.setFont(&FreeSansBold12pt7b);
-
-  String time = getCurrentTime();
-
-  int16_t rbx, rby;
-  uint16_t rbw, rbh;
-  display.getTextBounds("88:88", 0, 0, &rbx, &rby, &rbw, &rbh);
-
-  // Kopfzeilenhoehe wie bisher (frueher Rahmen um die Uhr)
-  int boxPaddingY = 6;
-  int boxH = rbh + boxPaddingY * 2;
-  int boxY = 2;
-  int separatorY = boxY + boxH + 3;
-
-  // Schwarze Uhr-Flaeche: y = 0 bis areaBottom (1 px weiss ueber der
-  // Trennlinie), rechts bis zum Rand, linke Kante schraeg. Zeile fuer Zeile
-  // gezeichnet, Versatz gerundet.
-  int lastX = display.width() - 1;
-  int areaBottom = separatorY - 2;
-  int areaLeft = lastX - (rbw + CLOCK_PAD);
-  for (int y = 0; y <= areaBottom; y++) {
-    int x0 = areaLeft - (2 * y * CLOCK_SLANT + areaBottom) / (2 * areaBottom);
-    display.fillRect(x0, y, display.width() - x0, 1, BLACK);
-  }
-
-  // Uhr weiss, die gezeichneten Ziffern mittig zur mittleren Breite der
-  // Flaeche (vertikal ergibt boxPaddingY oben und unten gleichen Abstand)
-  int16_t tbx, tby;
-  uint16_t tbw, tbh;
-  display.getTextBounds(time, 0, 0, &tbx, &tby, &tbw, &tbh);
-  int areaMidLeft = areaLeft - CLOCK_SLANT / 2;
-  int timeCursorX = areaMidLeft + (display.width() - areaMidLeft - tbw) / 2 - tbx;
-  int timeCursorY = boxY + boxPaddingY - tby;
-  display.setTextColor(WHITE);
-  display.setCursor(timeCursorX, timeCursorY);
-  display.print(time);
-  display.setTextColor(BLACK);
-
-  int boxCenterY = boxY + boxH / 2;
-
+// Header-Text links: [Nummer] Stationsname [-> Richtung] [(2/2)], vertikal
+// mittig zu boxCenterY, muss vor headerRightLimit enden (beide Designs).
+// Kuerzung:
+// 1. passt alles, Richtung in Langform ("Zentrum" / "Auswaerts")
+// 2. sonst Richtung in Kurzform ("Ztr." / "Ausw.")
+// 3. reicht auch das nicht, wird zusaetzlich der Stationsname gekuerzt
+// Nummer und Seitenhinweis bleiben immer vollstaendig sichtbar.
+static void drawHeaderText(const String& stationName, char dirLabel, bool isPage2,
+                           int stationNumber, int headerRightLimit, int boxCenterY) {
   display.setFont(&FreeSansBold9pt8b);
-
-  // Header-Text endet vor der unteren linken Ecke der Uhr-Flaeche
-  int headerRightLimit = areaLeft - CLOCK_SLANT - HEADER_CLOCK_GAP;
+  display.setTextColor(BLACK);
   int availableWidth = headerRightLimit - 5;   // Header-Text beginnt bei x = 5
 
-  // Header: [Nummer] Stationsname [-> Richtung] [(2/2)], muss vor der
-  // Uhr-Flaeche enden. Kuerzung:
-  // 1. passt alles, Richtung in Langform ("Zentrum" / "Auswaerts")
-  // 2. sonst Richtung in Kurzform ("Ztr." / "Ausw.")
-  // 3. reicht auch das nicht, wird zusaetzlich der Stationsname gekuerzt
-  // Nummer und Seitenhinweis bleiben immer vollstaendig sichtbar.
   int nameX = 5;
   if (stationNumber > 0) {
     // Kaestchen mit Nummer, vertikal mittig zur Kopfzeile
@@ -430,6 +401,65 @@ static void drawContent(const Departure departures[], int found,
     display.setCursor(headerX + HEADER_HINT_SPACE, headerCursorY);
     display.print(PAGE2_HINT);
   }
+}
+
+// Zeitblock-Design: zeichnet Header und Abfahrtsliste in den Displayspeicher
+// (ohne display.update()). Header: Stationsname, bei dirLabel mit "-> Richtung"
+// ('Z' Zentrum, 'A' Auswaerts, 'H'/'R' Kennung, 0 = keine), auf Seite 2
+// mit Hinweis "(2/2)" (isPage2). Bei stationNumber 1/2 steht die Nummer
+// weiss in einem schwarzen Kaestchen vor dem Namen. minutes: Abfahrtszeit
+// als Minuten bis zur Abfahrt. incidents: Warndreieck bei Stoerung/Ausfall.
+// incidentDep: Abfahrt, deren Stoerungstext die erste Zeile zeigt (die
+// Abfahrten folgen dann ab Zeile 2), nullptr = keine Stoerungszeile.
+static void drawContent(const Departure departures[], int found,
+                        const String& stationName, char dirLabel,
+                        bool isPage2, bool minutes, bool incidents,
+                        int stationNumber, const Departure* incidentDep) {
+  display.setTextColor(BLACK);
+
+  display.setFont(&FreeSansBold12pt7b);
+
+  String time = getCurrentTime();
+
+  int16_t rbx, rby;
+  uint16_t rbw, rbh;
+  display.getTextBounds("88:88", 0, 0, &rbx, &rby, &rbw, &rbh);
+
+  // Kopfzeilenhoehe wie bisher (frueher Rahmen um die Uhr)
+  int boxPaddingY = 6;
+  int boxH = rbh + boxPaddingY * 2;
+  int boxY = 2;
+  int separatorY = boxY + boxH + 3;
+
+  // Schwarze Uhr-Flaeche: y = 0 bis areaBottom (1 px weiss ueber der
+  // Trennlinie), rechts bis zum Rand, linke Kante schraeg. Zeile fuer Zeile
+  // gezeichnet, Versatz gerundet.
+  int lastX = display.width() - 1;
+  int areaBottom = separatorY - 2;
+  int areaLeft = lastX - (rbw + CLOCK_PAD);
+  for (int y = 0; y <= areaBottom; y++) {
+    int x0 = areaLeft - (2 * y * CLOCK_SLANT + areaBottom) / (2 * areaBottom);
+    display.fillRect(x0, y, display.width() - x0, 1, BLACK);
+  }
+
+  // Uhr weiss, die gezeichneten Ziffern mittig zur mittleren Breite der
+  // Flaeche (vertikal ergibt boxPaddingY oben und unten gleichen Abstand)
+  int16_t tbx, tby;
+  uint16_t tbw, tbh;
+  display.getTextBounds(time, 0, 0, &tbx, &tby, &tbw, &tbh);
+  int areaMidLeft = areaLeft - CLOCK_SLANT / 2;
+  int timeCursorX = areaMidLeft + (display.width() - areaMidLeft - tbw) / 2 - tbx;
+  int timeCursorY = boxY + boxPaddingY - tby;
+  display.setTextColor(WHITE);
+  display.setCursor(timeCursorX, timeCursorY);
+  display.print(time);
+  display.setTextColor(BLACK);
+
+  int boxCenterY = boxY + boxH / 2;
+
+  // Header-Text endet vor der unteren linken Ecke der Uhr-Flaeche
+  drawHeaderText(stationName, dirLabel, isPage2, stationNumber,
+                 areaLeft - CLOCK_SLANT - HEADER_CLOCK_GAP, boxCenterY);
 
   display.fillRect(0, separatorY, display.width(), 3, BLACK);
 
@@ -579,12 +609,171 @@ static void drawContent(const Departure departures[], int found,
   }
 }
 
+// Klassisches Design (Aussehen wie 2.7.0): Uhr im Rahmen, Strich "|" vor
+// der Zeit, Linien zwischen den Abfahrten, Verspaetung fett 9 pt. Einzige
+// Abweichung: die Minuten-Anzeige nutzt minutesText() (nur Minuten, ab
+// 1000 Minuten "999+ min"), linksbuendig ab CLASSIC_COL_TIME.
+// Parameter wie drawContent().
+static void drawContentClassic(const Departure departures[], int found,
+                               const String& stationName, char dirLabel,
+                               bool isPage2, bool minutes, bool incidents,
+                               int stationNumber, const Departure* incidentDep) {
+  display.setTextColor(BLACK);
+  display.setFont(&FreeSansBold12pt7b);
+
+  String time = getCurrentTime();
+
+  int16_t rbx, rby;
+  uint16_t rbw, rbh;
+  display.getTextBounds("88:88", 0, 0, &rbx, &rby, &rbw, &rbh);
+
+  int boxPaddingY = 6;
+  int boxW = rbw + CLASSIC_CLOCK_PAD_X * 2;
+  int boxH = rbh + boxPaddingY * 2;
+  int boxX = display.width() - boxW - 5;
+  int boxY = 2;
+
+  display.drawRect(boxX, boxY, boxW, boxH, BLACK);
+
+  int16_t tbx, tby;
+  uint16_t tbw, tbh;
+  display.getTextBounds(time, 0, 0, &tbx, &tby, &tbw, &tbh);
+  display.setCursor(boxX + (boxW - tbw) / 2, boxY + boxPaddingY - tby);
+  display.print(time);
+
+  int boxCenterY = boxY + boxH / 2;
+  drawHeaderText(stationName, dirLabel, isPage2, stationNumber,
+                 boxX - HEADER_CLOCK_GAP, boxCenterY);
+
+  int separatorY = boxY + boxH + 3;
+  display.fillRect(0, separatorY, display.width(), 3, BLACK);
+
+  int rowHeight = 22;
+  int yStart = separatorY + 3 + 17;
+
+  // Aktuelle Minute seit 1970 fuer die Minuten-Anzeige (0 = Uhrzeit zeigen,
+  // auch solange die Zeit noch nicht abgeglichen ist)
+  long nowMinute = 0;
+  if (minutes) {
+    time_t now = ::time(nullptr);   // "time" ist oben die Uhrzeit (String)
+    if (now > 1700000000) nowMinute = (long)(now / 60);
+  }
+
+  // Stoerungszeile: Dreieck, Linie und Text in Fett 8 pt (Text mit "..."
+  // gekuerzt). Die Abfahrten ruecken eine Zeile nach unten.
+  int firstRow = 0;
+  if (incidentDep != nullptr && found > 0) {
+    int y = yStart;
+    drawIncidentTriangle(INCIDENT_ICON_X, y);
+    display.setFont(&FreeSansBold8pt8b);
+    display.setCursor(INCIDENT_TEXT_X, y);
+    display.print(incidentDep->line + ":");
+    int textX = display.getCursorX() + INCIDENT_LABEL_GAP;
+    display.setCursor(textX, y);
+    display.print(fitEllipsis(incidentDep->incident,
+                              display.width() - INCIDENT_RIGHT_MARGIN - textX));
+    display.drawLine(0, y + 6, display.width(), y + 6, BLACK);
+    firstRow = 1;
+  }
+
+  if (found == 0) {
+    display.setFont(&FreeSans9pt8b);
+    display.setCursor(5, yStart);
+    display.print(isPage2 ? "Keine weiteren Abfahrten" : "Keine Abfahrten gefunden");
+    return;
+  }
+
+  bool asMinutes = (nowMinute > 0);
+
+  for (int i = 0; i < found; i++) {
+    int y = yStart + (i + firstRow) * rowHeight;
+
+    display.setFont(&FreeSans9pt8b);
+    drawLineIcon(display, COL_ICON, y - LINE_ICON_HEIGHT + ICON_Y_OFFSET,
+                 departures[i].line, departures[i].isBus);
+    // Der Text-Fallback fuer Bus-Icons setzt die Schrift zurueck
+    display.setFont(&FreeSans9pt8b);
+    display.setTextColor(BLACK);
+
+    // Warndreieck bei Stoerung oder Ausfall (abschaltbar) an fester Stelle
+    // links vom Trennstrich - das Ziel endet dann davor
+    bool warning = incidents &&
+                   (departures[i].hasWarning || departures[i].cancelled);
+
+    int destMaxWidth = (warning ? CLASSIC_WARNING_DEST_END : CLASSIC_COL_PIPE2)
+                       - COL_DEST - DEST_MARGIN;
+    String dest = departures[i].multiDest
+                      ? fitEvenly(departures[i].destination, destMaxWidth)
+                      : fitText(departures[i].destination, destMaxWidth);
+    display.setCursor(COL_DEST, y);
+    display.print(dest);
+
+    if (warning) drawWarningTriangle(CLASSIC_WARNING_ICON_X, y);
+
+    display.setCursor(CLASSIC_COL_PIPE2, y);
+    display.print("|");
+
+    // Gezeichnete Ausdehnung des Textes merken (fuer den Strich bei Ausfall)
+    int textLeft, textRight;
+    if (asMinutes) {
+      // Zahl bzw. "jetzt" fett, " min" normal
+      String number, suffix;
+      int left, right;
+      minutesText(departures[i], nowMinute, number, suffix, left, right);
+      textLeft = CLASSIC_COL_TIME + left;
+      textRight = CLASSIC_COL_TIME + right;
+      display.setFont(&FreeSansBold9pt8b);
+      display.setCursor(CLASSIC_COL_TIME, y);
+      display.print(number);
+      display.setFont(&FreeSans9pt8b);
+      display.print(suffix);
+    } else {
+      int16_t bx, by;
+      uint16_t bw, bh;
+      display.getTextBounds(departures[i].time, CLASSIC_COL_TIME, y, &bx, &by, &bw, &bh);
+      textLeft = bx;
+      textRight = bx + bw - 1;
+      display.setCursor(CLASSIC_COL_TIME, y);
+      display.print(departures[i].time);
+    }
+
+    if (departures[i].cancelled) {
+      // Ausfall: Uhrzeit bzw. Minuten durchstreichen, Hoehe: Mitte der
+      // Ziffern (normale Schrift)
+      int16_t bx, by;
+      uint16_t bw, bh;
+      display.setFont(&FreeSans9pt8b);
+      display.getTextBounds("0", CLASSIC_COL_TIME, y, &bx, &by, &bw, &bh);
+      int strikeY = by + bh / 2;
+      display.drawLine(textLeft - STRIKE_OVERHANG, strikeY,
+                       textRight + STRIKE_OVERHANG, strikeY, BLACK);
+    } else if (!asMinutes) {
+      // Verspaetung fett, davor ein Leerzeichen in normaler Schrift
+      String delay = delayText(departures[i]);
+      if (delay.length() > 0) {
+        display.print(" ");
+        display.setFont(&FreeSansBold9pt8b);
+        display.print(delay);
+        display.setFont(&FreeSans9pt8b);
+      }
+    }
+
+    if (i < found - 1) {
+      display.drawLine(0, y + 6, display.width(), y + 6, BLACK);
+    }
+  }
+}
+
 // ============================================================
 // Oeffentliche Funktionen
 // ============================================================
 
 void displayInit() {
   display.landscape();
+}
+
+void displaySetDesign(uint8_t design) {
+  departureDesign = (design == DESIGN_CLASSIC) ? DESIGN_CLASSIC : DESIGN_ZEITBLOCK;
 }
 
 // Startbildschirm: Projektname, Verkehrsmittel-Symbole, Firmware-Version
@@ -618,6 +807,20 @@ void displayShowSplash(const char* firmwareVersion) {
   display.update();
 }
 
+// Abfahrtsansicht im eingestellten Design (displaySetDesign)
+static void drawDepartures(const Departure departures[], int found,
+                           const String& stationName, char dirLabel,
+                           bool isPage2, bool minutes, bool incidents,
+                           int stationNumber, const Departure* incidentDep) {
+  if (departureDesign == DESIGN_CLASSIC) {
+    drawContentClassic(departures, found, stationName, dirLabel, isPage2, minutes,
+                       incidents, stationNumber, incidentDep);
+  } else {
+    drawContent(departures, found, stationName, dirLabel, isPage2, minutes,
+                incidents, stationNumber, incidentDep);
+  }
+}
+
 void displayShowDepartures(const Departure departures[], int found,
                            const String& stationName, char dirLabel,
                            bool isPage2, bool minutes, bool incidents,
@@ -626,16 +829,16 @@ void displayShowDepartures(const Departure departures[], int found,
   if (fullRefresh) {
     display.fastmodeOff();
     display.clearMemory();
-    drawContent(departures, found, stationName, dirLabel, isPage2, minutes, incidents,
-                stationNumber, incidentDep);
+    drawDepartures(departures, found, stationName, dirLabel, isPage2, minutes,
+                   incidents, stationNumber, incidentDep);
     display.update();
   } else {
     // Fast Mode: zweimal hintereinander aktualisieren, verbessert den
     // Kontrast pro Update und wirkt Grauschleier entgegen
     display.fastmodeOn();
     display.clearMemory();
-    drawContent(departures, found, stationName, dirLabel, isPage2, minutes, incidents,
-                stationNumber, incidentDep);
+    drawDepartures(departures, found, stationName, dirLabel, isPage2, minutes,
+                   incidents, stationNumber, incidentDep);
     display.update();
     display.update();
   }

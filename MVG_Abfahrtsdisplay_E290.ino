@@ -1,5 +1,5 @@
 // Version: 2.7.0
-// Letzte Änderung: 20.12.2026 19:02
+// Letzte Änderung: 20.12.2026 19:54
 #define FW_VERSION "2.7.0"
 
 // ------------------------------------------------------------
@@ -713,6 +713,7 @@ void redrawFromCache(bool fullRefresh) {
 
   // Nummer im Header nur, wenn Station 2 erreichbar ist
   int number = station2Used() ? activeStation + 1 : 0;
+  displaySetDesign(appSettings.design);
   displayShowDepartures(list + offset, count,
                         activeStation == 1 ? station2Name : stationName,
                         headerDirection(dir), page2, appSettings.showMinutes,

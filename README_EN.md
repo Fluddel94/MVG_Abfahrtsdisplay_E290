@@ -40,6 +40,9 @@ Changes per version: [CHANGELOG.md](CHANGELOG.md) (German).
 - **The next 4 departures** with line, destination, time and delay
   (e.g. `+3`). Departures on time show the time only. Optionally minutes
   until departure (**4** min, **jetzt** = now), delay included.
+- **Two designs:** *Modern* (times in white in a black block on the
+  right, default) or *Klassisch* (classic) as up to version 2.7.0,
+  selectable in the portal.
 - **Directions:** all mixed, switchable between "Zentrum" (towards the city
   centre) and "Auswärts" (outbound) with a button, one direction only, or
   set per line. The header then reads e.g. "Pasing → Zentrum".
@@ -199,7 +202,10 @@ Also:
   with its own modes of transport, direction and lines, same steps as
   above. The header then shows the stop's number. It is automatically
   assigned to a free button.
-- **Anzeige** (display): departure time as *Uhrzeit* (clock time,
+- **Anzeige** (display): *Design* of the departure view: *Modern*
+  (default) or *Klassisch* (classic, as up to
+  2.7.0) with the clock in a frame and a bar before the time. Departure
+  time as *Uhrzeit* (clock time,
   10:34 +2) or *Minuten* (**4** min). Checkbox "Störungen anzeigen" (show
   disruptions, default: on): without it there is no warning triangle, and
   cancelled trips are only struck through. With it: *Störungen zeigen als*

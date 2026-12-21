@@ -74,6 +74,12 @@
 // ------------------------------------------------------------
 // SCHRITT 4: ABFAHRTSZEIT
 // ------------------------------------------------------------
+// Design der Abfahrtsansicht:
+// 0 = Modern: Uhr und Abfahrtszeiten weiss auf schwarzem Block rechts
+// 1 = Klassisch (wie bis 2.7.0): Uhr im Rahmen, Strich vor der Zeit
+// Standardwert, im Portal unter "Anzeige" einstellbar.
+#define DISPLAY_DESIGN 0
+
 // 0 = Uhrzeit mit Verspaetung ("10:34 +2")
 // 1 = Minuten bis zur Abfahrt, Verspaetung eingerechnet ("4 min", "jetzt";
 //     ab 1000 Minuten "999+ min")

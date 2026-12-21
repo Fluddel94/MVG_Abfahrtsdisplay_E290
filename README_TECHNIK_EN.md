@@ -57,7 +57,8 @@ folder gets the right name directly.
   take precedence. Line selection, direction per stop (except "switchable"
   via `FEATURE_DIRECTION_VIEW`), city-centre assignment and button
   functions exist only in the portal. `SHOW_MINUTES` sets whether the
-  departure time is shown as clock time or in minutes.
+  departure time is shown as clock time or in minutes, `DISPLAY_DESIGN`
+  the design (0 = time block, 1 = classic).
 - **Debugging:** `DEBUG_LOG 1` in `config.h` enables additional output in
   the serial monitor (response sizes, free memory, individual steps of the
   line list). Use `0` for everyday use and releases.
@@ -240,6 +241,13 @@ folder, the Arduino IDE only compiles this folder.
   is being bridged (then from the cache only). The view follows from
   `activeKey` (`viewDirection()`, `headerDirection()` for
   "→ Zentrum/Auswärts/H/R").
+- **Design:** `displayShowDepartures()` draws with `drawContent()` (time
+  block, default) or `drawContentClassic()` (looks like 2.7.0, constants
+  prefixed `CLASSIC_`, minutes left-aligned from `CLASSIC_COL_TIME`),
+  depending on `displaySetDesign()` (set by the .ino in `redrawFromCache()`
+  from `appSettings.design`). Header text (`drawHeaderText()`), triangles,
+  shortening, `delayText()` and `minutesText()` are shared. Keep changes to
+  the departure view in both functions.
 - **Minutes view:** `Departure.planned` (planned departure, Unix time) plus
   delay, computed as the difference in minutes like the clock in the
   header (14:07 → 14:09 = "2 min"), 1000 minutes or more as "999+ min".
@@ -297,7 +305,8 @@ folder, the Arduino IDE only compiles this folder.
   added in 2.6.0: `incText` (disruption text in row 1, default
   `SHOW_INCIDENT_TEXT`); added in 2.7.0: `wkRestart` (weekly restart,
   default `WEEKLY_RESTART`), `disp1`, `disp2` (display names, UTF-8,
-  empty = MVG name); "switchable" is `dir1` `U` in memory,
+  empty = MVG name); added in 2.8.0: `design` (0 = time block,
+  1 = classic, default `DISPLAY_DESIGN`); "switchable" is `dir1` `U` in memory,
   stored in NVS as `dirView` + `dir1` `B` (so 2.2.0 still works after a
   downgrade; `zentrumIsH`, `defZentrum`, `qrOn` are still written too). If
   the new keys are missing (update from 2.2.0), `settingsLoad()` converts

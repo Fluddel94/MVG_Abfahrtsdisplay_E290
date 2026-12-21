@@ -61,6 +61,7 @@ static const char* const KEY_SHOW_INC = "showInc";
 static const char* const KEY_FULL_REFRESH = "fullRef";
 static const char* const KEY_INC_TEXT = "incText";   // seit 2.6.0
 static const char* const KEY_WEEKLY_RESTART = "wkRestart";   // seit 2.7.0
+static const char* const KEY_DESIGN = "design";   // seit 2.8.0
 static const char* const KEY_NAME1 = "name1";
 static const char* const KEY_NAME2 = "name2";
 static const char* const KEY_DISP1 = "disp1";   // seit 2.7.0
@@ -148,6 +149,7 @@ static void setDefaults(DeviceSettings& s) {
   setTransportDefaults(s);
   s.qrTitle = QR_SCREEN_TITLE;
   setKeyDefaults(s, FEATURE_WIFI_QR);
+  s.design = DISPLAY_DESIGN;
   s.showMinutes = SHOW_MINUTES;
   s.viewAutoBack = VIEW_AUTO_BACK;
   s.showIncidents = SHOW_INCIDENTS;
@@ -194,6 +196,7 @@ static void validate(DeviceSettings& s) {
   s.keyMid = usableKey(s, s.keyMid, true);
   if (s.fullRefreshMin < FULL_REFRESH_MIN) s.fullRefreshMin = FULL_REFRESH_MIN;
   if (s.fullRefreshMin > FULL_REFRESH_MAX) s.fullRefreshMin = FULL_REFRESH_MAX;
+  if (s.design > 1) s.design = 0;   // 0 = Zeitblock, 1 = Klassisch
 }
 
 // ------------------------------------------------------------
@@ -282,6 +285,7 @@ void settingsLoad() {
     readBool(prefs, KEY_INC_TEXT, s.incidentText);
     readUChar(prefs, KEY_FULL_REFRESH, s.fullRefreshMin);
     readBool(prefs, KEY_WEEKLY_RESTART, s.weeklyRestart);
+    readUChar(prefs, KEY_DESIGN, s.design);
     readString(prefs, KEY_NAME1, s.name1);
     readString(prefs, KEY_NAME2, s.name2);
     readString(prefs, KEY_DISP1, s.disp1);
@@ -354,6 +358,7 @@ bool settingsSave() {
   ok &= writeBool(prefs, KEY_INC_TEXT, appSettings.incidentText);
   ok &= writeUChar(prefs, KEY_FULL_REFRESH, appSettings.fullRefreshMin);
   ok &= writeBool(prefs, KEY_WEEKLY_RESTART, appSettings.weeklyRestart);
+  ok &= writeUChar(prefs, KEY_DESIGN, appSettings.design);
   ok &= writeString(prefs, KEY_NAME1, appSettings.name1);
   ok &= writeString(prefs, KEY_NAME2, appSettings.name2);
   ok &= writeString(prefs, KEY_DISP1, appSettings.disp1);
@@ -523,6 +528,8 @@ void settingsPrint() {
   Serial.print(", Mitte ");
   Serial.print(KEY_NAMES[s.keyMid]);
   Serial.println(s.viewAutoBack ? ", Ansicht endet nach 30 s" : ", Ansicht bleibt");
+  Serial.print("Design: ");
+  Serial.println(s.design == 1 ? "Klassisch" : "Zeitblock");
   Serial.print("Abfahrtszeit: ");
   Serial.print(s.showMinutes ? "Minuten" : "Uhrzeit");
   Serial.print(!s.showIncidents ? ", Stoerungen aus"

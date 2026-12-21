@@ -126,7 +126,9 @@ input[type=number]{width:5em;box-sizing:border-box;padding:8px;font-size:1em;bor
 <input type="hidden" name="lines1" id="lines1"><input type="hidden" name="station2" id="station2">
 <input type="hidden" name="types2" id="types2"><input type="hidden" name="lines2" id="lines2">
 <input type="hidden" name="n1" id="n1"><input type="hidden" name="n2" id="n2">
-<section><h2>Anzeige</h2><h3 style="margin-top:10px">Abfahrtszeit als</h3>
+<section><h2>Anzeige</h2><h3 style="margin-top:10px"><label for="des" style="margin:0">Design</label></h3>
+<select id="des" name="des"><option value="0">Modern</option><option value="1">Klassisch</option></select>
+<h3 style="margin-top:14px">Abfahrtszeit als</h3>
 <div class="seg"><label><input type="radio" name="min" value="0" id="min0"><span>Uhrzeit<small>10:34 +2</small></span></label><label><input type="radio" name="min" value="1" id="min1"><span>Minuten<small>4 min</small></span></label></div>
 <div class="cb" style="margin-top:14px"><input type="checkbox" id="inc" name="inc" value="1"><label for="inc">St&ouml;rungen anzeigen</label></div>
 <p class="hint">Warndreieck vor der Abfahrtszeit bei St&ouml;rungen und Ausf&auml;llen. Ohne H&auml;kchen sind ausgefallene Fahrten nur durchgestrichen.</p>
@@ -391,7 +393,7 @@ $('help').href=S.help;$('id1').value=sid[1]=S.station;$('id2').value=sid[2]=S.st
 $('d1').value=S.d1;$('d2').value=S.dir2;
 [['z1',S.z1],['z2',S.z2],['s1',S.s1],['min',S.min?'1':'0']].forEach(([n,v])=>{const r=document.querySelector('input[name='+n+'][value="'+v+'"]');if(r)r.checked=true;});
 K.L=S.keyL;K.M=S.keyM;$('back').checked=S.back!==false;$('inc').checked=S.inc!==false;$('fr').value=S.fr||10;$('wr').checked=S.wr!==false;$('wr').addEventListener('change',setDirty);
-$('it'+(S.it===false?0:1)).checked=true;const incw=()=>{$('incw').style.display=$('inc').checked?'':'none';};$('inc').addEventListener('change',incw);incw();
+$('des').value=S.des==1?'1':'0';$('it'+(S.it===false?0:1)).checked=true;const incw=()=>{$('incw').style.display=$('inc').checked?'':'none';};$('inc').addEventListener('change',incw);incw();
 TY.forEach((t,i)=>{$(t+'1').checked=S[t];$(t+'2').checked=!!(S.types2&(1<<i));});
 $('dn1').value=S.disp1||'';$('dn2').value=S.disp2||'';$('qrTitle').value=S.qrTitle;$('qrSsid').value=S.qrSsid;if(S.qrPassSet)$('qrPass').placeholder='unverändert';
 parseSel(1,S.lines1);parseSel(2,S.lines2);
@@ -518,6 +520,7 @@ static void handleRoot() {
     doc["inc"] = s.showIncidents;   // ab 2.5.0
     doc["it"] = s.incidentText;     // ab 2.6.0
     doc["wr"] = s.weeklyRestart;    // ab 2.7.0
+    doc["des"] = s.design;          // ab 2.8.0
     doc["fr"] = s.fullRefreshMin;
     doc["sbahn"] = s.showSbahn;
     doc["ubahn"] = s.showUbahn;
@@ -574,7 +577,7 @@ static void handleSave() {
   // H/R. Tasten keyL/keyM (BTN_...), Abfahrtszeit min 0/1, Auto-Reset
   // back (Haekchen), Stoerungen inc (Haekchen), Stoerungstext it 0/1 (fehlt
   // = unveraendert), Full Refresh fr (Minuten), woechentlicher Neustart wr
-  // (Haekchen).
+  // (Haekchen), Design des 0/1 (fehlt = unveraendert).
   // Unbrauchbare Werte korrigiert settingsSave() (validate).
   s.dir1 = formChar("d1", "BUHR", 'B');
   s.zentrum1 = formChar("z1", "HRK", 'K');
@@ -587,6 +590,7 @@ static void handleSave() {
   s.showIncidents = server->hasArg("inc");
   s.weeklyRestart = server->hasArg("wr");
   if (server->hasArg("it")) s.incidentText = server->arg("it") == "1";
+  if (server->hasArg("des")) s.design = server->arg("des") == "1" ? 1 : 0;
   // Full Refresh: leer/ungueltig = bisheriger Wert, sonst 1..60 (validate)
   long refreshMin = server->arg("fr").toInt();
   if (refreshMin > 0) s.fullRefreshMin = (uint8_t)min(refreshMin, (long)FULL_REFRESH_MAX);

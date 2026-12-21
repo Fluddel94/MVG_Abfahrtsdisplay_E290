@@ -6,6 +6,14 @@ Korrektur, MINOR = neue Funktion, MAJOR = grundlegender Umbau.
 
 ## [Unveröffentlicht]
 
+### Neu
+- **Design im Portal wählbar:** Unter „Anzeige“ → *Design* gibt es
+  „Modern“ (Standard) und „Klassisch“. Klassisch sieht
+  die Abfahrtsansicht aus wie bis 2.7.0 (Uhr im Rahmen, senkrechter Strich
+  vor der Zeit, Linien zwischen den Abfahrten, Verspätung fett); einzige
+  Abweichung ist die neue Minuten-Anzeige (nur Minuten, bis „999+ min“).
+  Nach dem Speichern zeichnet das Display sofort im gewählten Design.
+
 ### Geändert
 - **Neues Design der Abfahrtsansicht:** Die Uhr steht weiß auf einer
   schwarzen Fläche mit schräger linker Kante oben rechts. Ab der Spitze
